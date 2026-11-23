@@ -99,6 +99,7 @@ Phase A adds deterministic, artifact-backed event detection beside the frozen
 ML baseline; it does not retrain or modify that baseline.
 
 ```text
+
 real synchronized telemetry -> independent SoLEXS detector
                            -> independent HEL1OS detector
                            -> temporal association (300 seconds)
