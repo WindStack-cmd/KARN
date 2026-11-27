@@ -1,0 +1,99 @@
+{
+  "primary_nowcasting_method": "Deterministic causal SoLEXS/HEL1OS detector (ml/nowcasting.py + ml/live_nowcast.py)",
+  "classifier_status": "EXPLORATORY BASELINE ONLY \u2014 not production-grade",
+  "official_catalog": "data/official/noaa_ncei_goes_flare_report_2026.csv",
+  "paired_days": 2,
+  "paired_rows": 86378,
+  "solexs_only_parquet_days": 25,
+  "solexs_only_parquet_rows": 2160000,
+  "official_usable_events": {
+    "C": 3,
+    "M": 1,
+    "X": 0,
+    "events": [
+      {
+        "noaa_event_id": 202607301553,
+        "class": "M1.9",
+        "start_utc": "2026-07-30T15:53:00+00:00",
+        "peak_utc": "2026-07-30T17:00:00+00:00",
+        "end_utc": "2026-07-30T17:55:00+00:00"
+      },
+      {
+        "noaa_event_id": 202608011324,
+        "class": "C1.0",
+        "start_utc": "2026-08-01T13:24:00+00:00",
+        "peak_utc": "2026-08-01T13:30:00+00:00",
+        "end_utc": "2026-08-01T13:36:00+00:00"
+      },
+      {
+        "noaa_event_id": 202608012020,
+        "class": "C1.9",
+        "start_utc": "2026-08-01T20:20:00+00:00",
+        "peak_utc": "2026-08-01T20:26:00+00:00",
+        "end_utc": "2026-08-01T20:30:00+00:00"
+      },
+      {
+        "noaa_event_id": 202608012229,
+        "class": "C2.5",
+        "start_utc": "2026-08-01T22:29:00+00:00",
+        "peak_utc": "2026-08-01T22:40:00+00:00",
+        "end_utc": "2026-08-01T22:47:00+00:00"
+      }
+    ]
+  },
+  "partition_label_rows": {
+    "day_20260730": {
+      "rows": 43191,
+      "quiet": 39170,
+      "C": 0,
+      "M": 4021,
+      "X": 0
+    },
+    "day_20260801": {
+      "rows": 43187,
+      "quiet": 41263,
+      "C": 1924,
+      "M": 0,
+      "X": 0
+    }
+  },
+  "feature_count": 21,
+  "feature_columns": [
+    "solexs_flux",
+    "hel1os_flux",
+    "solexs_rate",
+    "hel1os_rate",
+    "soft_hard_ratio",
+    "solexs_mean_5m",
+    "solexs_std_5m",
+    "hel1os_mean_5m",
+    "hel1os_std_5m",
+    "solexs_mean_30m",
+    "solexs_std_30m",
+    "hel1os_mean_30m",
+    "hel1os_std_30m",
+    "solexs_mean_1h",
+    "solexs_std_1h",
+    "hel1os_mean_1h",
+    "hel1os_std_1h",
+    "solexs_mean_6h",
+    "solexs_std_6h",
+    "hel1os_mean_6h",
+    "hel1os_std_6h"
+  ],
+  "sequence_length": 30,
+  "test_partition": "day_20260801",
+  "legacy_exploratory_diagnostic": {
+    "source": "results/legacy/eval_results/temporal_binary_eval_metrics.json",
+    "superseded_catalog": "data/raw/noaa_flare_catalog.csv",
+    "note": "Archived pre-official diagnostic only; superseded catalog had an unverified Aug 1 X-flare label. Retained solely to document the high false-positive burden and missing positive validation split.",
+    "test_windows": 43158,
+    "quiet_test_windows": 42257,
+    "false_positive_windows": 22097,
+    "true_negative_windows": 20160,
+    "accuracy": 0.4879975902497799,
+    "flare_precision": 0.03917731976693625,
+    "flare_f1": 0.07540064437842588,
+    "validation_flare_windows": 0
+  }
+}

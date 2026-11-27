@@ -1,179 +1,84 @@
-# solar flare prediction 
+# KARN — Solar Flare Nowcasting & Forecasting
 
-KARN is a research prototype for analysing compatible Aditya/HEL1OS and
-SoLEXS telemetry with a binary solar-flare detector. The project presents the
-complete scientific path: real FITS data, synchronization, causal features,
-chronological windows, frozen model inference, and honest temporal evaluation.
+KARN is a research prototype built on real Aditya-L1 **SoLEXS** and **HEL1OS**
+X-ray telemetry. It separates **real-time causal nowcasting (T=0s)** from
+**short-horizon forecasting (T+120s)** with strict leakage controls and honest
+reporting.
 
-## Scientific status
+## System Overview
 
-**Exploratory — generalization limited. Not a production-ready flare
-classifier.** The frozen temporal experiment trained on real M-flare windows
-from the earlier observation period and evaluated once on a later, untouched
-X-flare period. It detected 901/901 X windows (recall 1.0), but has a very high
-false-positive burden: flare precision 0.039177, F1 0.075401, and 22,097 false
-positive Quiet windows. No threshold was tuned on the test data.
+1. **Primary Nowcasting — Deterministic Causal Detector (`ml/nowcasting.py`, `ml/live_nowcast.py`)**
+   - Independent causal SoLEXS and HEL1OS state machines (15s median smoothing,
+     900s trailing 20th-percentile background excluding current/future samples,
+     30s persistence trigger, 30s causal recovery, 300s cross-instrument
+     association).
+   - Produces 16 master events across the two paired days (`3` SoLEXS, `13`
+     HEL1OS, `0` `BOTH`) and supports interactive Historical Replay via FastAPI.
+2. **Exploratory Neural Classifier (`ml/models_v3.py`, frozen checkpoint)**
+   - Secondary exploratory baseline only; **not production-grade**. Two paired
+     observation days are insufficient for supervised deep-learning
+     generalization (see known false-positive diagnostic below).
+3. **120-Second Forecasting (`ml/forecast_inference.py`, Ridge Regression)**
+   - Uses the latest contiguous 600-second window of SoLEXS count rate
+     (`solexs_flux`, raw `COUNTS` in counts/s) to forecast SoLEXS count rate 120
+     seconds ahead.
 
-Only two compatible paired observation periods are available in this
-repository: `2026-07-30` (Quiet + M) and `2026-08-01` (Quiet + X). The
-chronological validation period has no positive flare examples, so independent
-paired observations are required for scientifically valid calibration.
+---
 
-## Architecture
+## Data & Evaluation Provenance
 
-```
-Raw FITS telemetry → parsing / timestamp correction → synchronization
-→ 21 causal scientific features → 30-step causal windows
-→ chronological split + purge → KarnMultiTaskEngine binary experiment
-→ frozen evaluation artifacts → FastAPI → React dashboard
-```
+| Dataset / Source | Scope on Disk | Notes |
+| --- | --- | --- |
+| Paired Aditya-L1 FITS (`data/raw/day_20260730/`, `day_20260801/`) | **2 paired days, 86,378 synchronized 1s rows** (`43,191` + `43,187`) | Derived `aditya_synced_timeline.csv` & `aditya_features.csv` (21 causal features) |
+| Official NOAA/NCEI 2026 Flare Report (`data/official/noaa_ncei_goes_flare_report_2026.csv`) | **3 C-class, 1 M-class, 0 X-class events** overlapping paired FITS | Per-second label rows in `aditya_labels.csv`: Quiet `80,433 seconds (rows)`, C `1,924 seconds (rows)`, M `4,021 seconds (rows)`, X `0 seconds (rows)` |
+| SoLEXS Explorer Parquet (`data/raw/solexs_explorer/SoLEXS_dataset.parquet`) | **25 SoLEXS-only days, 2,160,000 rows** (`2025-09-01` to `2025-10-03`) | Single-instrument `COUNTS`; date-disjoint local forecast sanity backtest (`ml/backtest_forecast.py`) |
+| Legacy GOES + DONKI (`goes_flux_combined.csv`, `donki_flare_catalog.csv`) | `20,156` GOES rows (`2026-07-25`..`2026-08-01`); `1,884` DONKI events | Legacy (`ml/karn_lstm_v2.pth`, `dataset_v2.py` synthesizes flux where GOES is missing): **legacy, no saved metrics, not used by the active API** |
+| Fermi data | **Not included in this repository** | No Fermi scripts, data, or checkpoints exist in the repo or git history |
 
-The frozen model consumes `(batch, 30, 21)` inputs and produces a binary
-`Quiet`/`Flare` output. It does not distinguish M from X.
+### Leakage Safeguards & Known Limitations
+- **Causal features (`ml/feature_engineering.py`):** Rolling mean/std windows use `closed='left'` (strictly prior samples).
+- **Split purge (`ml/dataset_v3.py`):** Chronological split with a 29-row purge and zero raw-window overlap across train/val/test.
+- **Causal replay (`ml/live_nowcast.py`):** Background quantile is computed *before* appending the current smoothed value, excluding current and future samples; state resets across partition boundaries.
+- **Exploratory classifier diagnostic (`results/legacy/`):** Evaluated on pre-official superseded labels (`data/raw/noaa_flare_catalog.csv`). Showed severe false positives (`22,097` false-positive Quiet windows out of `42,257`, flare precision `0.039177`, accuracy `0.4880`), and the validation split had `0` flare windows (threshold calibration blocked). Those legacy reports are archived under `results/legacy/`.
+- **Why `both = 0` in nowcasting:** Across the 2 paired days, SoLEXS (`3` events) and HEL1OS (`13` events) never triggered independently within the `300s` association window (`data/processed/nowcasting/nowcasting_summary.json`), reflecting real timing/threshold differences between soft and hard X-ray channels rather than a software error.
 
-## Dataset and experiment
+See [docs/MODEL_PROVENANCE.md](docs/MODEL_PROVENANCE.md) and [MODEL_EVALUATION.md](MODEL_EVALUATION.md) for complete artifact-by-artifact provenance and metrics.
 
-| Split | Windows | Quiet | Flare |
-| --- | ---: | ---: | ---: |
-| Train | 36,663 | 35,791 | 872 M |
-| Validation | 6,441 | 6,441 | 0 |
-| Untouched test | 43,158 | 42,257 | 901 X |
+---
 
-The feature set has 21 flux, causal-rate, ratio, and causal rolling-statistics
-features. The feature/window audit reports zero NaN, zero Inf, zero raw-window
-overlap, and leakage audit **PASS**.
+## Run the Demo (2 Commands)
 
-The frozen temporal test confusion matrix is:
-
-```
-[[20160, 22097],
- [    0,   901]]
-```
-
-The false-positive diagnostic identifies 225 episodes (38 lasting at least one
-minute); the largest spans `2026-08-01 12:00:43` to `13:29:53` with 5,351
-windows. See `ml/eval_results/diagnostics/` for the preserved scientific audits.
-
-## Run the demo
-
-The app intentionally uses only local processed telemetry and frozen artifacts;
-it does not fetch GOES data, create synthetic telemetry, or persist predictions.
+Start the FastAPI backend on port `8001` (from repository root):
 
 ```powershell
-# from the repository root
-python -m uvicorn ml.main:app --reload --port 8000
+.\.venv\Scripts\python.exe -m uvicorn ml.main:app --host 127.0.0.1 --port 8001
 ```
 
-In a second terminal:
+Start the React/Vite frontend in a second terminal (`frontend/.env` already sets `VITE_API_URL=http://127.0.0.1:8001`):
 
 ```powershell
-cd frontend
-npm.cmd install
-npm.cmd run dev
+cd frontend; npm.cmd run dev -- --host 127.0.0.1 --port 5173
 ```
 
-Open the Vite URL (normally `http://localhost:5173`). Set `VITE_API_URL` only
-when the artifact-backed API is hosted elsewhere; its default is
-`http://127.0.0.1:8000/api`.
+Open `http://127.0.0.1:5173`.
 
-## API
+Run all maintained tests:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+---
+
+## API Routes
 
 - `GET /api/health`, `/api/status`
 - `GET /api/telemetry`, `/api/telemetry/latest`
+- `GET /api/forecast/status`, `/api/forecast/observations`, `/api/forecast/backtest`
+- `POST /api/forecast/prediction` (600 timestamped `solexs_flux` count-rate rows)
 - `GET /api/model/status`, `/api/model/prediction`
-- `GET /api/evaluation`, `/api/evaluation/confusion-matrix`
-- `GET /api/evaluation/class-distribution`, `/api/evaluation/temporal`
-- `GET /api/evaluation/false-positives`
+- `GET /api/evaluation`, `/api/evaluation/confusion-matrix`, `/api/evaluation/class-distribution`, `/api/evaluation/temporal`, `/api/evaluation/false-positives`
 - `GET /api/dataset`, `/api/features`
-- `GET /api/nowcasting/summary`
-- `GET /api/nowcasting/solexs`, `/api/nowcasting/helios`
-- `GET /api/nowcasting/master`, `/api/nowcasting/event/{event_id}`
-
-Every dashboard metric comes from real processed data or saved evaluation
-artifacts. If an artifact cannot be read, the API responds with `Unavailable`
-rather than manufacturing a value.
-
-## Phase A: independent nowcasting catalogues
-
-Phase A adds deterministic, artifact-backed event detection beside the frozen
-ML baseline; it does not retrain or modify that baseline.
-
-```text
-real synchronized telemetry -> independent SoLEXS detector
-                           -> independent HEL1OS detector
-                           -> temporal association (300 seconds)
-                           -> master event catalogue
-```
-
-Run catalogue generation explicitly from the repository root:
-
-```powershell
-python ml/nowcasting.py
-```
-
-It writes new derived artifacts only under `data/processed/nowcasting/`:
-SoLEXS, HEL1OS, and master catalogues in CSV/JSON plus a summary JSON. Each
-detector uses causal 15-second median smoothing, a 15-minute trailing
-low-quantile baseline, sustained ratio and excess thresholds, a 30-second
-minimum duration, 120-second event separation, and a sustained recovery rule.
-All detector parameters are recorded in the generated summary.
-
-The categories `low-relative-intensity`, `medium-relative-intensity`, and
-`high-relative-intensity` are detector-relative categories only. They are not
-absolute GOES C/M/X classes. Existing M/X labels, when temporally present, are
-historical reference context and are not detector input or output. No
-catalogue-level precision/recall is claimed because the labels are not
-independently verified per-instrument event-detection ground truth.
-
-**KARN nowcasting is an artifact-backed research implementation and not a
-production operational flare warning system.**
-
-## Phase B: causal live-nowcast replay
-
-The repository contains no genuine streaming Aditya-L1 telemetry endpoint.
-KARN therefore does **not** claim a live instrument feed. Instead, Phase B
-provides an interactive **Historical Replay** mode that sends the real saved
-synchronized observations through independent SoLEXS and HEL1OS state machines
-one timestamp at a time.
-
-```text
-one real replay observation -> causal median window -> trailing background
--> persistence check -> NOWCAST TRIGGERED -> DEVELOPING / RECOVERING -> ENDED
-```
-
-At time `T`, smoothing uses the current and earlier observations only; the
-background excludes the current observation and contains no later samples.
-There is no backward filling, future-window smoothing, future label, future
-peak, or future end-time access. A peak is reported only as `peak_so_far` while
-an event remains active; the final peak/end are set after causal recovery.
-
-Replay API routes:
-
+- `GET /api/nowcasting/summary`, `/api/nowcasting/solexs`, `/api/nowcasting/helios`, `/api/nowcasting/master`, `/api/nowcasting/event/{event_id}`
 - `GET /api/nowcast/live`, `/api/nowcast/status`, `/api/nowcast/events`
-- `POST /api/nowcast/replay/reset?start_index=0`
-- `POST /api/nowcast/replay/advance?steps=60`
-
-The dashboard exposes Reset, manual advance, and automatic replay controls.
-It always labels this source as **HISTORICAL REPLAY**, not a live Aditya-L1
-stream. A `BOTH` live-master association is created only when independently
-active SoLEXS and HEL1OS events trigger within the configured 300 seconds.
-
-There is no configured PRADAN/ISSDC Aditya streaming endpoint or credential in
-this repository. The replay source is `data/processed/aditya_synced_timeline.csv`,
-which is derived from the paired saved FITS observations. Legacy NOAA/GOES
-download utilities are not part of this nowcasting path.
-
-## Project layout
-
-- `data/raw/` — paired real FITS source observations
-- `data/processed/` — synchronized telemetry, labels, features, and windows
-- `ml/` — data pipeline, model, frozen checkpoint, evaluation, and API
-- `ml/eval_results/diagnostics/` — preserved scientific diagnostic reports
-- `frontend/` — React/Vite research dashboard
-
-## Future work
-
-Acquire more independent paired Aditya+HEL1OS observation periods, especially
-chronological validation periods containing real flares. Only then evaluate a
-pre-registered calibration/training experiment using training and validation
-data; the held-out X test must remain untouched.
+- `POST /api/nowcast/replay/reset?start_index=0`, `POST /api/nowcast/replay/advance?steps=60`
