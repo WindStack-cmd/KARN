@@ -12,11 +12,13 @@ torch==2.13.0
 numpy==2.5.2
 pandas==3.0.5
 
-# --- Classical ML / evaluation (train_baselines.py, evaluate.py, evaluate_karn.py,
-#     train_fusion_stage.py, train_stage1.py, train_v2.py, dataset_v3.py) ---
+# --- Classical ML / evaluation ---
+# Pinned to 1.9.0 (the version used to serialize models/baseline_*.pkl).
+# models/forecast/ridge_model.pkl (from 1.6.1) loads and predicts identically
+# with a benign InconsistentVersionWarning.
 scikit-learn==1.9.0
 
-# --- Plotting (eda.py, evaluate.py, fetch_goes.py) ---
+# --- Plotting (eda.py, evaluate.py, fetch_goes.py, backtest_forecast.py) ---
 matplotlib==3.11.1
 seaborn==0.13.2
 
@@ -25,3 +27,8 @@ astropy==8.0.1
 
 # --- HTTP (download_historical.py, fetch_goes.py) ---
 requests==2.34.2
+
+# --- Test tooling ---
+# starlette.testclient in FastAPI 0.141.1 / Starlette 1.x imports httpx2.
+pytest==8.4.2
+httpx2==2.16.0
