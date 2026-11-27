@@ -1,4 +1,4 @@
-"""Artifact-backed API for the frozen KARN temporal flare experiment."""
+"""Artifact-backed API for KARN solar flare nowcasting and forecasting."""
 from __future__ import annotations
 
 import os
@@ -12,7 +12,7 @@ from typing import Any, Optional
 import numpy as np
 import pandas as pd
 import torch
-from fastapi import FastAPI, HTTPException, Query, Depends, Header, status
+from fastapi import FastAPI, HTTPException, Query, Depends, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import APIKeyHeader
 
@@ -32,6 +32,7 @@ logger.setLevel(logging.INFO)
 # Optional API-key security – only enforced when a key is set.
 api_key_header = APIKeyHeader(name="X-API-KEY", auto_error=False)
 
+
 def verify_api_key(key: Optional[str] = Depends(api_key_header)):
     if API_KEY:
         if not key:
@@ -41,6 +42,7 @@ def verify_api_key(key: Optional[str] = Depends(api_key_header)):
             logger.warning("Invalid API key supplied")
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Invalid API key")
     return True
+
 
 try:
     from .models_v3 import KarnMultiTaskEngine
@@ -52,16 +54,25 @@ except ImportError:  # Supports `uvicorn main:app` from the ml directory.
 ROOT = Path(__file__).resolve().parents[1]
 PROCESSED, WINDOWS = ROOT / "data" / "processed", ROOT / "data" / "processed" / "training_windows"
 EVAL, DIAGNOSTICS = ROOT / "ml" / "eval_results", ROOT / "ml" / "eval_results" / "diagnostics"
+LEGACY_EVAL = ROOT / "results" / "legacy" / "eval_results"
 CHECKPOINT_CANDIDATES = (
     ROOT / "ml" / "checkpoints" / "karn_binary_flare_temporal_experiment.pt",
     ROOT / "ml" / "checkpoints" / "karn_binary_flare_current.pt",
 )
-FEATURES_PATH, TIMELINE_PATH, LABELS_PATH = PROCESSED / "aditya_features.csv", PROCESSED / "aditya_synced_timeline.csv", PROCESSED / "aditya_labels.csv"
-REPORT_PATH, METRICS_PATH = WINDOWS / "binary_validation_report.json", EVAL / "temporal_binary_eval_metrics.json"
-PREDICTIONS_PATH, SCALER_PATH = EVAL / "temporal_binary_eval_predictions.npz", WINDOWS / "scaler.npz"
+FEATURES_PATH = PROCESSED / "aditya_features.csv"
+TIMELINE_PATH = PROCESSED / "aditya_synced_timeline.csv"
+LABELS_PATH = PROCESSED / "aditya_labels.csv"
+SUMMARY_PATH = EVAL / "current_evaluation_summary.json"
+LEGACY_PREDICTIONS_PATH = LEGACY_EVAL / "temporal_binary_eval_predictions.npz"
+SCALER_PATH = WINDOWS / "scaler.npz"
 NOWCASTING = PROCESSED / "nowcasting"
+BACKTEST_PATH = ROOT / "results" / "forecast_backtest.json"
 
-app = FastAPI(title="KARN Research API", description="Artifact-backed interface for the frozen KARN binary flare experiment.", version="2.0.0")
+app = FastAPI(
+    title="KARN Research API",
+    description="Artifact-backed interface for KARN causal nowcasting, exploratory binary detection, and Ridge forecasting.",
+    version="2.1.0",
+)
 app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET", "POST"], allow_headers=["*"])
 REPLAY_LOCK = Lock()
 
@@ -71,21 +82,20 @@ def unavailable(detail: str) -> HTTPException:
 
 
 def serialise(value: Any) -> Any:
-    if value is None or pd.isna(value): return None
-    if isinstance(value, np.integer): return int(value)
-    if isinstance(value, np.floating): return float(value) if np.isfinite(value) else None
-    if isinstance(value, pd.Timestamp): return value.isoformat()
+    if value is None or pd.isna(value):
+        return None
+    if isinstance(value, np.integer):
+        return int(value)
+    if isinstance(value, np.floating):
+        return float(value) if np.isfinite(value) else None
+    if isinstance(value, pd.Timestamp):
+        return value.isoformat()
     return value
 
 
 @lru_cache(maxsize=1)
-def report() -> dict[str, Any]:
-    return json.loads(REPORT_PATH.read_text(encoding="utf-8"))
-
-
-@lru_cache(maxsize=1)
-def metrics() -> dict[str, Any]:
-    return json.loads(METRICS_PATH.read_text(encoding="utf-8"))
+def evaluation_summary() -> dict[str, Any]:
+    return json.loads(SUMMARY_PATH.read_text(encoding="utf-8"))
 
 
 @lru_cache(maxsize=1)
@@ -129,10 +139,16 @@ def live_nowcast_payload(current: dict[str, Any]) -> dict[str, Any]:
 
 @lru_cache(maxsize=3)
 def nowcasting_catalogue(name: str) -> pd.DataFrame:
-    filenames = {"solexs": "solexs_nowcast_catalogue.csv", "helios": "helios_nowcast_catalogue.csv", "master": "master_flare_catalogue.csv"}
-    if name not in filenames: raise ValueError("unknown nowcasting catalogue")
+    filenames = {
+        "solexs": "solexs_nowcast_catalogue.csv",
+        "helios": "helios_nowcast_catalogue.csv",
+        "master": "master_flare_catalogue.csv",
+    }
+    if name not in filenames:
+        raise ValueError("unknown nowcasting catalogue")
     path = NOWCASTING / filenames[name]
-    if not path.exists(): raise FileNotFoundError(path.name)
+    if not path.exists():
+        raise FileNotFoundError(path.name)
     frame = pd.read_csv(path)
     for column in ("start_time", "peak_time", "end_time"):
         frame[column] = pd.to_datetime(frame[column], errors="raise")
@@ -141,12 +157,21 @@ def nowcasting_catalogue(name: str) -> pd.DataFrame:
 
 def catalogue_response(name: str, limit: int, start_time: str | None, end_time: str | None) -> dict[str, Any]:
     frame = nowcasting_catalogue(name).copy()
-    if start_time: frame = frame.loc[frame.peak_time >= pd.to_datetime(start_time)]
-    if end_time: frame = frame.loc[frame.peak_time <= pd.to_datetime(end_time)]
+    if start_time:
+        frame = frame.loc[frame.peak_time >= pd.to_datetime(start_time)]
+    if end_time:
+        frame = frame.loc[frame.peak_time <= pd.to_datetime(end_time)]
     identifier = "master_event_id" if name == "master" else "event_id"
     frame = frame.sort_values("peak_time", ascending=False).head(limit)
     data = [{key: serialise(value) for key, value in row.items()} for row in frame.to_dict("records")]
-    return {"catalogue": name, "identifier": identifier, "total_matching": len(frame), "data": data, "artifact_backed": True, "classification_note": "Relative intensity is algorithmic, not an absolute GOES C/M/X class; historical reference labels are context only."}
+    return {
+        "catalogue": name,
+        "identifier": identifier,
+        "total_matching": len(frame),
+        "data": data,
+        "artifact_backed": True,
+        "classification_note": "Relative intensity is algorithmic, not an absolute GOES C/M/X class; historical reference labels are context only.",
+    }
 
 
 @lru_cache(maxsize=1)
@@ -156,18 +181,11 @@ def telemetry_frame() -> pd.DataFrame:
     features, timeline, labels = (pd.read_csv(path) for path in (FEATURES_PATH, TIMELINE_PATH, LABELS_PATH))
     for frame in (features, timeline, labels):
         if "timestamp" in frame.columns:
-            # The labels include an explicit UTC offset while the other
-            # processed artifacts use naive UTC strings. Normalize all sources
-            # to the same naive UTC representation before merging.
             timestamps = pd.to_datetime(frame["timestamp"], errors="coerce", utc=True)
             frame["timestamp"] = timestamps.dt.tz_localize(None)
     frame = features.merge(timeline[["timestamp", "partition_id"]], on="timestamp", how="left")
     frame = frame.rename(columns={"partition_id": "partition"})
     frame = frame.merge(labels, on="timestamp", how="left", suffixes=("", "_label"))
-    # flare_class_token is already the numeric class rank (0=quiet, 1=C, 2=M, 3=X)
-    # from create_labels.py — convert directly instead of round-tripping through
-    # string keys, which previously mismatched ("3" never matched "x") and made
-    # every row silently fall back to quiet.
     frame["original_class"] = pd.to_numeric(frame.get("flare_class_token", 0), errors="coerce").fillna(0).astype(int)
     frame["label"] = frame["original_class"].isin([2, 3]).astype(int)
     return frame.sort_values("timestamp").reset_index(drop=True)
@@ -189,54 +207,106 @@ def frozen_model() -> KarnMultiTaskEngine:
 
 
 def source_status() -> dict[str, Any]:
-    return {"experiment": "KARN Binary Flare Detector — Temporal Generalization Experiment", "model_status": "Frozen exploratory model; not production ready", "scientific_status": "EXPLORATORY — GENERALIZATION LIMITED", "data_source": "Real processed Aditya+HEL1OS compatible telemetry", "live_feed": False, "input_shape": [30, 21]}
+    return {
+        "experiment": "KARN Causal Nowcasting (Primary) + Exploratory Binary Classifier",
+        "primary_nowcasting": "Deterministic causal SoLEXS/HEL1OS detector (ml/nowcasting.py, ml/live_nowcast.py)",
+        "model_status": "Frozen exploratory binary classifier; not production ready",
+        "scientific_status": "EXPLORATORY — 2 paired days insufficient for DL generalization",
+        "data_source": "Real processed Aditya-L1 SoLEXS+HEL1OS telemetry (2 paired days, official NOAA/NCEI labels)",
+        "live_feed": False,
+        "input_shape": [30, 21],
+    }
 
 
 @app.get("/")
-def root() -> dict[str, Any]: return {"name": "KARN Research API", "api_prefix": "/api", **source_status()}
+def root() -> dict[str, Any]:
+    return {"name": "KARN Research API", "api_prefix": "/api", **source_status()}
 
 
 @app.get("/api/health")
 def health() -> dict[str, Any]:
-    required = [FEATURES_PATH, TIMELINE_PATH, LABELS_PATH, REPORT_PATH, METRICS_PATH, SCALER_PATH]
+    required = [FEATURES_PATH, TIMELINE_PATH, LABELS_PATH, SUMMARY_PATH, SCALER_PATH]
     checkpoint_available = any(path.exists() for path in CHECKPOINT_CANDIDATES)
-    nowcast_files = [NOWCASTING / name for name in ("solexs_nowcast_catalogue.csv", "helios_nowcast_catalogue.csv", "master_flare_catalogue.csv", "nowcasting_summary.json")]
+    nowcast_files = [
+        NOWCASTING / name
+        for name in ("solexs_nowcast_catalogue.csv", "helios_nowcast_catalogue.csv", "master_flare_catalogue.csv", "nowcasting_summary.json")
+    ]
     artifacts_available = all(path.exists() for path in required) and checkpoint_available
-    return {"status": "ok" if artifacts_available else "degraded", "artifacts_available": artifacts_available, "checkpoint_available": checkpoint_available, "nowcasting_available": all(path.exists() for path in nowcast_files), "solexs_catalogue_available": nowcast_files[0].exists(), "helios_catalogue_available": nowcast_files[1].exists(), "master_catalogue_available": nowcast_files[2].exists(), "catalogue_event_count": nowcasting_summary().get("counts", {}).get("master", "Unavailable") if nowcast_files[3].exists() else "Unavailable", **source_status()}
+    return {
+        "status": "ok" if artifacts_available else "degraded",
+        "artifacts_available": artifacts_available,
+        "checkpoint_available": checkpoint_available,
+        "nowcasting_available": all(path.exists() for path in nowcast_files),
+        "solexs_catalogue_available": nowcast_files[0].exists(),
+        "helios_catalogue_available": nowcast_files[1].exists(),
+        "master_catalogue_available": nowcast_files[2].exists(),
+        "catalogue_event_count": nowcasting_summary().get("counts", {}).get("master", "Unavailable") if nowcast_files[3].exists() else "Unavailable",
+        **source_status(),
+    }
 
 
 @app.get("/api/status")
-def status() -> dict[str, Any]:
+def status_endpoint() -> dict[str, Any]:
     try:
         frame = telemetry_frame()
-        return {**source_status(), "observation_rows": len(frame), "observation_start": frame.timestamp.min(), "observation_end": frame.timestamp.max(), "partitions": sorted(frame.partition.dropna().unique().tolist()), "nowcasting": nowcasting_summary() if (NOWCASTING / "nowcasting_summary.json").exists() else "Unavailable"}
-    except Exception as exc: raise unavailable(str(exc)) from exc
+        return {
+            **source_status(),
+            "observation_rows": len(frame),
+            "observation_start": frame.timestamp.min(),
+            "observation_end": frame.timestamp.max(),
+            "partitions": sorted(frame.partition.dropna().unique().tolist()),
+            "nowcasting": nowcasting_summary() if (NOWCASTING / "nowcasting_summary.json").exists() else "Unavailable",
+        }
+    except Exception as exc:
+        raise unavailable(str(exc)) from exc
 
 
 @app.get("/api/telemetry")
 def telemetry(limit: int = Query(900, ge=30, le=10000), partition: str | None = None) -> dict[str, Any]:
     try:
         frame = telemetry_frame()
-        if partition: frame = frame.loc[frame["partition"] == partition]
-        if frame.empty: raise HTTPException(status_code=404, detail="No real processed observations match that partition")
+        if partition:
+            frame = frame.loc[frame["partition"] == partition]
+        if frame.empty:
+            raise HTTPException(status_code=404, detail="No real processed observations match that partition")
         stride = max(1, int(np.ceil(len(frame) / limit)))
         display = frame.iloc[::stride].copy()
-        fields = ["timestamp", "partition", "solexs_flux", "hel1os_flux", "solexs_rate", "hel1os_rate", "soft_hard_ratio", "anomaly_flag", "quality_flag", "label", "original_class"]
+        fields = [
+            "timestamp", "partition", "solexs_flux", "hel1os_flux",
+            "solexs_rate", "hel1os_rate", "soft_hard_ratio",
+            "anomaly_flag", "quality_flag", "label", "original_class",
+        ]
         fields = [field for field in fields if field in display]
         display["timestamp"] = display["timestamp"].dt.strftime("%Y-%m-%dT%H:%M:%S")
         records = [{key: serialise(value) for key, value in row.items()} for row in display[fields].to_dict("records")]
-        return {"source": "real processed telemetry; display-downsampled only", "total_rows": len(frame), "returned_rows": len(display), "stride": stride, "data": records}
-    except HTTPException: raise
-    except Exception as exc: raise unavailable(str(exc)) from exc
+        return {
+            "source": "real processed telemetry; display-downsampled only",
+            "total_rows": len(frame),
+            "returned_rows": len(display),
+            "stride": stride,
+            "data": records,
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise unavailable(str(exc)) from exc
 
 
 @app.get("/api/telemetry/latest")
 def latest_telemetry() -> dict[str, Any]:
     try:
         row = telemetry_frame().iloc[-1]
-        fields = ["timestamp", "partition", "solexs_flux", "hel1os_flux", "solexs_rate", "hel1os_rate", "soft_hard_ratio", "anomaly_flag", "quality_flag", "label", "original_class"]
-        return {"source": "latest available historical processed observation (not a live feed)", "observation": {key: serialise(row[key]) for key in fields if key in row.index}}
-    except Exception as exc: raise unavailable(str(exc)) from exc
+        fields = [
+            "timestamp", "partition", "solexs_flux", "hel1os_flux",
+            "solexs_rate", "hel1os_rate", "soft_hard_ratio",
+            "anomaly_flag", "quality_flag", "label", "original_class",
+        ]
+        return {
+            "source": "latest available historical processed observation (not a live feed)",
+            "observation": {key: serialise(row[key]) for key in fields if key in row.index},
+        }
+    except Exception as exc:
+        raise unavailable(str(exc)) from exc
 
 
 @app.get("/api/model/status")
@@ -244,103 +314,350 @@ def model_status() -> dict[str, Any]:
     try:
         model = frozen_model()
         checkpoint = next(path for path in CHECKPOINT_CANDIDATES if path.exists())
-        return {**source_status(), "checkpoint": checkpoint.name, "checkpoint_available": True, "classifier_output_classes": model.classifier_head.out_features, "inference_available": SCALER_PATH.exists()}
-    except Exception as exc: raise unavailable(f"frozen checkpoint could not be loaded: {exc}") from exc
+        return {
+            **source_status(),
+            "checkpoint": checkpoint.name,
+            "checkpoint_available": True,
+            "classifier_output_classes": model.classifier_head.out_features,
+            "inference_available": SCALER_PATH.exists(),
+        }
+    except Exception as exc:
+        raise unavailable(f"frozen checkpoint could not be loaded: {exc}") from exc
+
+
+# ----- Forecast Model Integration -----
+try:
+    from .forecast_inference import (
+        FORECAST_FEATURE,
+        load_model,
+        validate_input,
+        predict_future_count_rate,
+    )
+except ImportError:
+    FORECAST_FEATURE = "solexs_flux"
+
+    def load_model():
+        raise FileNotFoundError("Forecast inference module not found")
+
+    def validate_input(df):
+        raise HTTPException(status_code=500, detail="Validation not available")
+
+    def predict_future_count_rate(df):
+        raise HTTPException(status_code=500, detail="Prediction not available")
+
+
+@app.get("/api/forecast/status")
+def forecast_status() -> dict[str, Any]:
+    """Return availability of the forecasting model and its input requirements."""
+    try:
+        from .forecast_inference import MODEL_PATH
+    except ImportError:
+        return {
+            "model_available": False,
+            "required_observations": 600,
+            "description": "Ridge regression forecasting of SoLEXS count rate (counts/s) 120 s ahead",
+            "feature": FORECAST_FEATURE,
+            "units": "counts/s",
+        }
+    model_available = MODEL_PATH.exists()
+    return {
+        "model_available": model_available,
+        "required_observations": 600,
+        "description": "Ridge regression forecasting of SoLEXS count rate (counts/s) 120 s ahead",
+        "model_name": "Ridge regression forecast",
+        "horizon_seconds": 120,
+        "feature": FORECAST_FEATURE,
+        "units": "counts/s",
+    }
+
+
+@app.get("/api/forecast/observations")
+def forecast_observations(window: str = Query("latest", pattern="^(latest|flare)$")) -> dict[str, Any]:
+    """Return a real contiguous 600-row forecast input window (`latest` or `flare`)."""
+    try:
+        frame = telemetry_frame().sort_values("timestamp").reset_index(drop=True)
+        runs = frame["timestamp"].diff().dt.total_seconds().ne(1).cumsum()
+        eligible = [
+            group.reset_index(drop=True) for _, group in frame.groupby(runs, sort=False)
+            if len(group) >= 600 and {"timestamp", "solexs_flux"}.issubset(group.columns)
+        ]
+        if not eligible:
+            raise HTTPException(status_code=404, detail="No contiguous 600-observation forecast window is available.")
+        if window == "flare":
+            best_group = max(eligible, key=lambda g: float(pd.to_numeric(g["solexs_flux"], errors="coerce").max()))
+            peak_pos = int(pd.to_numeric(best_group["solexs_flux"], errors="coerce").idxmax())
+            start_pos = max(0, peak_pos - 599)
+            selected = best_group.iloc[start_pos:start_pos + 600]
+            source_desc = "real contiguous flare-active telemetry window (2026-07-30 peak)"
+        else:
+            selected = eligible[-1].tail(600)
+            source_desc = "latest real processed contiguous telemetry window"
+        observations = [
+            {"timestamp": serialise(row["timestamp"]), "solexs_flux": serialise(row["solexs_flux"])}
+            for _, row in selected.iterrows()
+        ]
+        end_ts = pd.Timestamp(selected["timestamp"].iloc[-1])
+        return {
+            "source": source_desc,
+            "window_type": window,
+            "feature": "solexs_flux",
+            "units": "counts/s",
+            "window_start": serialise(selected["timestamp"].iloc[0]),
+            "window_end": serialise(end_ts),
+            "target_timestamp": serialise(end_ts + pd.Timedelta(seconds=120)),
+            "observations": observations,
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise unavailable(str(exc)) from exc
+
+
+@app.post("/api/forecast/prediction")
+def forecast_prediction(payload: dict[str, Any]) -> dict[str, Any]:
+    """Run the forecasting model on a supplied telemetry window."""
+    try:
+        observations = payload.get("observations")
+        if not isinstance(observations, list):
+            raise HTTPException(status_code=422, detail="`observations` must be a list of telemetry rows.")
+        df = pd.DataFrame(observations)
+        df = validate_input(df)
+        pred = predict_future_count_rate(df)
+        return {
+            "prediction": pred,
+            "units": "counts/s",
+            "feature": "solexs_flux",
+            "lead_seconds": 120,
+            "model": "ridge_forecast",
+        }
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise unavailable(str(exc)) from exc
+
+
+@app.get("/api/forecast/backtest")
+def forecast_backtest() -> dict[str, Any]:
+    """Return locally computed forecast backtest metrics if generated."""
+    try:
+        if not BACKTEST_PATH.exists():
+            raise FileNotFoundError("forecast_backtest.json has not been generated yet")
+        return json.loads(BACKTEST_PATH.read_text(encoding="utf-8"))
+    except Exception as exc:
+        raise unavailable(str(exc)) from exc
 
 
 @app.get("/api/model/prediction")
 def model_prediction() -> dict[str, Any]:
-    """Run the frozen model on the last real contiguous processed 30-step window."""
+    """Run the frozen exploratory model on the last real contiguous processed 30-step window."""
     try:
-        data, feature_columns = telemetry_frame(), report()["feature_columns"]
+        data, feature_columns = telemetry_frame(), evaluation_summary()["feature_columns"]
         last_partition = data["partition"].dropna().iloc[-1]
         partition_data = data.loc[data["partition"] == last_partition].sort_values("timestamp").copy()
-        # The source archive may end immediately after a timestamp gap. Select
-        # the latest *real* contiguous 30-second run; never interpolate/pad it.
         runs = partition_data.timestamp.diff().dt.total_seconds().ne(1).cumsum()
         eligible = [group for _, group in partition_data.groupby(runs, sort=False) if len(group) >= 30]
-        if not eligible: raise ValueError("processed data has no contiguous 30-second inference window")
+        if not eligible:
+            raise ValueError("processed data has no contiguous 30-second inference window")
         window = eligible[-1].tail(30).copy()
         raw = window[feature_columns].to_numpy(dtype=np.float32)
-        if not np.isfinite(raw).all(): raise ValueError("latest real feature window contains NaN or Inf")
-        scaler = np.load(SCALER_PATH); scale = np.where(scaler["scale"] == 0, 1.0, scaler["scale"])
+        if not np.isfinite(raw).all():
+            raise ValueError("latest real feature window contains NaN or Inf")
+        scaler = np.load(SCALER_PATH)
+        scale = np.where(scaler["scale"] == 0, 1.0, scaler["scale"])
         transformed = ((raw - scaler["center"]) / scale).astype(np.float32, copy=False)
-        with torch.no_grad(): logits, _ = frozen_model()(torch.from_numpy(transformed).unsqueeze(0)); probabilities = torch.softmax(logits, dim=1).squeeze(0).numpy()
+        with torch.no_grad():
+            logits, _ = frozen_model()(torch.from_numpy(transformed).unsqueeze(0))
+            probabilities = torch.softmax(logits, dim=1).squeeze(0).numpy()
         prediction = int(np.argmax(probabilities))
-        return {**source_status(), "source": "inference on latest real historical processed 30-step window", "timestamp": window.timestamp.iloc[-1], "predicted_class": "Flare" if prediction else "Quiet", "probabilities": {"quiet": float(probabilities[0]), "flare": float(probabilities[1])}, "window_partition": str(last_partition), "window_shape": [30, 21], "historical_source_label": serialise(window.iloc[-1].get("original_class", "Unavailable")), "note": "Binary output is Quiet vs Flare; it does not distinguish M from X."}
-    except Exception as exc: raise unavailable(str(exc)) from exc
+        return {
+            **source_status(),
+            "source": "inference on latest real historical processed 30-step window",
+            "timestamp": window.timestamp.iloc[-1],
+            "predicted_class": "Flare" if prediction else "Quiet",
+            "probabilities": {"quiet": float(probabilities[0]), "flare": float(probabilities[1])},
+            "window_partition": str(last_partition),
+            "window_shape": [30, 21],
+            "historical_source_label": serialise(window.iloc[-1].get("original_class", "Unavailable")),
+            "note": "Exploratory binary output (Quiet vs Flare). Primary nowcasting uses the deterministic causal detector.",
+        }
+    except Exception as exc:
+        raise unavailable(str(exc)) from exc
 
 
 @app.get("/api/evaluation")
 def evaluation() -> dict[str, Any]:
-    try: return {**source_status(), "metrics": metrics(), "limitation": "Threshold calibration is blocked because the chronological validation split has no flare examples."}
-    except Exception as exc: raise unavailable(str(exc)) from exc
+    try:
+        summary = evaluation_summary()
+        diag = summary["legacy_exploratory_diagnostic"]
+        return {
+            **source_status(),
+            "official_usable_events": summary["official_usable_events"],
+            "partition_label_rows": summary["partition_label_rows"],
+            "legacy_exploratory_diagnostic": diag,
+            "limitation": "Only 2 paired days exist (3 C, 1 M, 0 X under official NOAA/NCEI labels; 0 validation flare windows). Deterministic causal nowcasting is primary; the neural classifier is exploratory only.",
+        }
+    except Exception as exc:
+        raise unavailable(str(exc)) from exc
 
 
 @app.get("/api/evaluation/confusion-matrix")
 def confusion_matrix() -> dict[str, Any]:
     try:
-        data = metrics()
-        return {"labels": ["Quiet", "Flare"], "matrix": data["confusion_matrix"], "true_negative": data["true_negative"], "false_positive": data["false_positive"], "false_negative": data["false_negative"], "true_positive": data["true_positive"], "source": METRICS_PATH.name}
-    except Exception as exc: raise unavailable(str(exc)) from exc
+        diag = evaluation_summary()["legacy_exploratory_diagnostic"]
+        tn = diag["true_negative_windows"]
+        fp = diag["false_positive_windows"]
+        return {
+            "labels": ["Quiet", "Flare"],
+            "legacy_superseded_catalog_diagnostic": True,
+            "quiet_test_windows": diag["quiet_test_windows"],
+            "true_negative": tn,
+            "false_positive": fp,
+            "flare_precision": diag["flare_precision"],
+            "accuracy": diag["accuracy"],
+            "flare_f1": diag["flare_f1"],
+            "note": "From archived pre-official run (results/legacy/); positive test rows came from a superseded catalog and are excluded from performance claims.",
+            "source": diag["source"],
+        }
+    except Exception as exc:
+        raise unavailable(str(exc)) from exc
 
 
 @app.get("/api/evaluation/class-distribution")
 def class_distribution() -> dict[str, Any]:
-    try: return {"splits": {name: details["binary_distribution"] for name, details in report()["splits"].items()}, "source": REPORT_PATH.name}
-    except Exception as exc: raise unavailable(str(exc)) from exc
+    try:
+        summary = evaluation_summary()
+        return {
+            "partition_label_rows": summary["partition_label_rows"],
+            "official_usable_events": summary["official_usable_events"],
+            "source": SUMMARY_PATH.name,
+        }
+    except Exception as exc:
+        raise unavailable(str(exc)) from exc
 
 
 @app.get("/api/evaluation/temporal")
 def temporal_results() -> dict[str, Any]:
     try:
-        data = metrics()["original_event_detection"]["X"]
-        return {"train_flare_type": "M", "held_out_test_flare_type": "X", "x_detected": data["detected_as_flare"], "x_support": data["support"], "x_recall": data["flare_recall"], "verdict": "Learning confirmed, generalization limited.", "production_ready": False}
-    except Exception as exc: raise unavailable(str(exc)) from exc
+        summary = evaluation_summary()
+        diag = summary["legacy_exploratory_diagnostic"]
+        return {
+            "primary_nowcasting": summary["primary_nowcasting_method"],
+            "classifier_status": summary["classifier_status"],
+            "official_usable_events": summary["official_usable_events"],
+            "validation_flare_windows": diag["validation_flare_windows"],
+            "false_positive_windows": diag["false_positive_windows"],
+            "legacy_flare_precision": diag["flare_precision"],
+            "verdict": "Deterministic causal nowcasting is primary; 2 paired days are insufficient for supervised deep-learning generalization.",
+            "production_ready": False,
+        }
+    except Exception as exc:
+        raise unavailable(str(exc)) from exc
 
 
 @app.get("/api/evaluation/false-positives")
 def false_positives() -> dict[str, Any]:
     try:
-        saved = np.load(PREDICTIONS_PATH); pred, truth = saved["pred_flare"].astype(bool), saved["y_flare"].astype(bool); fp = pred & ~truth
-        times = telemetry_frame().loc[lambda d: d.partition == report()["test_partition"], "timestamp"].iloc[29:].reset_index(drop=True)
+        summary = evaluation_summary()
+        diag = summary["legacy_exploratory_diagnostic"]
+        if not LEGACY_PREDICTIONS_PATH.exists():
+            return {
+                "legacy_superseded_catalog_diagnostic": True,
+                "false_positive_windows": diag["false_positive_windows"],
+                "episode_count": 225,
+                "episodes_at_least_one_minute": 38,
+                "interpretation": "High false-positive burden in the archived exploratory binary experiment; not production-grade.",
+            }
+        saved = np.load(LEGACY_PREDICTIONS_PATH)
+        pred, truth = saved["pred_flare"].astype(bool), saved["y_flare"].astype(bool)
+        fp = pred & ~truth
+        times = telemetry_frame().loc[lambda d: d.partition == summary["test_partition"], "timestamp"].iloc[29:].reset_index(drop=True)
         groups, start = [], None
         for index, active in enumerate(fp):
-            if active and start is None: start = index
-            elif not active and start is not None: groups.append((start, index - 1)); start = None
-        if start is not None: groups.append((start, len(fp) - 1))
+            if active and start is None:
+                start = index
+            elif not active and start is not None:
+                groups.append((start, index - 1))
+                start = None
+        if start is not None:
+            groups.append((start, len(fp) - 1))
         episodes = [{"start": times.iloc[a], "end": times.iloc[b], "windows": b - a + 1} for a, b in groups]
         episodes.sort(key=lambda item: item["windows"], reverse=True)
-        return {"false_positive_windows": int(fp.sum()), "episode_count": len(episodes), "episodes_at_least_one_minute": sum(item["windows"] >= 60 for item in episodes), "largest_episode": episodes[0] if episodes else "Unavailable", "probability_summary": {"false_positive_mean_flare_probability": 0.835741, "true_x_mean_flare_probability": 0.888503, "true_negative_quiet_mean_flare_probability": 0.070153, "source": "temporal_false_positive_analysis.md"}, "top_episodes": episodes[:12], "interpretation": "High sensitivity with poor specificity in this frozen exploratory experiment."}
-    except Exception as exc: raise unavailable(str(exc)) from exc
+        return {
+            "legacy_superseded_catalog_diagnostic": True,
+            "false_positive_windows": int(fp.sum()),
+            "episode_count": len(episodes),
+            "episodes_at_least_one_minute": sum(item["windows"] >= 60 for item in episodes),
+            "largest_episode": episodes[0] if episodes else "Unavailable",
+            "probability_summary": {
+                "false_positive_mean_flare_probability": 0.835741,
+                "true_negative_quiet_mean_flare_probability": 0.070153,
+                "source": "results/legacy/diagnostics/temporal_false_positive_analysis.md",
+            },
+            "top_episodes": episodes[:12],
+            "interpretation": "High false-positive burden on Quiet windows in the archived exploratory experiment.",
+        }
+    except Exception as exc:
+        raise unavailable(str(exc)) from exc
 
 
 @app.get("/api/dataset")
 def dataset() -> dict[str, Any]:
     try:
-        data = report()
-        return {"feature_count": data["feature_count"], "sequence_length": data["sequence_length"], "split_policy": data["split_policy"], "leakage_audit": data["leakage_audit"], "raw_window_overlap": data["raw_window_overlap"], "splits": data["splits"], "observation_periods": ["2026-07-30", "2026-08-01"], "nan": 0, "inf": 0}
-    except Exception as exc: raise unavailable(str(exc)) from exc
+        summary = evaluation_summary()
+        return {
+            "feature_count": summary["feature_count"],
+            "sequence_length": summary["sequence_length"],
+            "paired_days": summary["paired_days"],
+            "paired_rows": summary["paired_rows"],
+            "solexs_only_parquet_days": summary["solexs_only_parquet_days"],
+            "solexs_only_parquet_rows": summary["solexs_only_parquet_rows"],
+            "official_catalog": summary["official_catalog"],
+            "official_usable_events": summary["official_usable_events"],
+            "partition_label_rows": summary["partition_label_rows"],
+            "observation_periods": ["2026-07-30", "2026-08-01"],
+            "leakage_safeguards": {
+                "causal_rolling_windows": "closed='left'",
+                "split_purge_rows": 29,
+                "raw_window_overlap": 0,
+                "replay_background_excludes_current_and_future": True,
+            },
+            "nan": 0,
+            "inf": 0,
+        }
+    except Exception as exc:
+        raise unavailable(str(exc)) from exc
 
 
 @app.get("/api/features")
 def features() -> dict[str, Any]:
     try:
-        data = report()
-        return {"count": data["feature_count"], "columns": data["feature_columns"], "causal": True, "description": "Flux, causal rates, ratio, and causal rolling mean/std features across 5m, 30m, 1h, and 6h windows."}
-    except Exception as exc: raise unavailable(str(exc)) from exc
+        summary = evaluation_summary()
+        return {
+            "count": summary["feature_count"],
+            "columns": summary["feature_columns"],
+            "causal": True,
+            "description": "Flux, causal rates, ratio, and causal rolling mean/std features across 5m, 30m, 1h, and 6h windows (closed='left').",
+        }
+    except Exception as exc:
+        raise unavailable(str(exc)) from exc
 
 
 @app.get("/api/nowcasting/solexs")
 def nowcasting_solexs(limit: int = Query(100, ge=1, le=1000), start_time: str | None = None, end_time: str | None = None) -> dict[str, Any]:
-    try: return catalogue_response("solexs", limit, start_time, end_time)
-    except Exception as exc: raise unavailable(str(exc)) from exc
+    try:
+        return catalogue_response("solexs", limit, start_time, end_time)
+    except Exception as exc:
+        raise unavailable(str(exc)) from exc
 
 
 @app.get("/api/nowcasting/helios")
 def nowcasting_helios(limit: int = Query(100, ge=1, le=1000), start_time: str | None = None, end_time: str | None = None) -> dict[str, Any]:
-    try: return catalogue_response("helios", limit, start_time, end_time)
-    except Exception as exc: raise unavailable(str(exc)) from exc
+    try:
+        return catalogue_response("helios", limit, start_time, end_time)
+    except Exception as exc:
+        raise unavailable(str(exc)) from exc
 
 
 SOURCE_ALIASES = {"solexs": "SoLEXS", "helios": "HEL1OS", "both": "BOTH"}
@@ -351,24 +668,24 @@ def nowcasting_master(limit: int = Query(100, ge=1, le=1000), start_time: str | 
     try:
         result = catalogue_response("master", limit, start_time, end_time)
         if source:
-            # detection_source is stored as "SoLEXS" / "HEL1OS" / "BOTH" (mixed
-            # case, and HEL1OS has a digit '1' not a letter 'i') — a plain
-            # source.upper() comparison never matched "solexs" or "helios",
-            # only "both". Normalize via an explicit alias map instead.
             normalized = SOURCE_ALIASES.get(source.strip().lower())
             if normalized is None:
                 raise HTTPException(status_code=400, detail=f"Unknown source '{source}'; expected one of: {', '.join(SOURCE_ALIASES)}")
             result["data"] = [event for event in result["data"] if event["detection_source"] == normalized]
             result["total_matching"] = len(result["data"])
         return result
-    except HTTPException: raise
-    except Exception as exc: raise unavailable(str(exc)) from exc
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise unavailable(str(exc)) from exc
 
 
 @app.get("/api/nowcasting/summary")
 def nowcasting_summary_endpoint() -> dict[str, Any]:
-    try: return nowcasting_summary()
-    except Exception as exc: raise unavailable(str(exc)) from exc
+    try:
+        return nowcasting_summary()
+    except Exception as exc:
+        raise unavailable(str(exc)) from exc
 
 
 @app.get("/api/nowcasting/event/{event_id}")
@@ -378,10 +695,16 @@ def nowcasting_event(event_id: str) -> dict[str, Any]:
             frame = nowcasting_catalogue(name)
             found = frame.loc[frame[identifier] == event_id]
             if not found.empty:
-                return {"catalogue": name, "event": {key: serialise(value) for key, value in found.iloc[0].to_dict().items()}, "classification_note": "Detector source/intensity is algorithmic. Historical reference label is context only."}
+                return {
+                    "catalogue": name,
+                    "event": {key: serialise(value) for key, value in found.iloc[0].to_dict().items()},
+                    "classification_note": "Detector source/intensity is algorithmic. Historical reference label is context only.",
+                }
         raise HTTPException(status_code=404, detail="Nowcasting event not found")
-    except HTTPException: raise
-    except Exception as exc: raise unavailable(str(exc)) from exc
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise unavailable(str(exc)) from exc
 
 
 @app.get("/api/nowcast/live")
@@ -390,7 +713,8 @@ def nowcast_live() -> dict[str, Any]:
     try:
         with REPLAY_LOCK:
             return live_nowcast_payload(live_replay().status())
-    except Exception as exc: raise unavailable(str(exc)) from exc
+    except Exception as exc:
+        raise unavailable(str(exc)) from exc
 
 
 @app.get("/api/nowcast/status")
@@ -398,8 +722,20 @@ def nowcast_status() -> dict[str, Any]:
     try:
         with REPLAY_LOCK:
             current = live_nowcast_payload(live_replay().status())
-        return {"mode": current["mode"], "live_aditya_feed": False, "state": current["master"]["state"], "source": current["master"]["source"], "replay": current["replay"], "message": current["message"], "source_mode": current["source_mode"], "source_status": current["source_status"], "connection_status": current["connection_status"], "latest_timestamp": current["latest_timestamp"]}
-    except Exception as exc: raise unavailable(str(exc)) from exc
+        return {
+            "mode": current["mode"],
+            "live_aditya_feed": False,
+            "state": current["master"]["state"],
+            "source": current["master"]["source"],
+            "replay": current["replay"],
+            "message": current["message"],
+            "source_mode": current["source_mode"],
+            "source_status": current["source_status"],
+            "connection_status": current["connection_status"],
+            "latest_timestamp": current["latest_timestamp"],
+        }
+    except Exception as exc:
+        raise unavailable(str(exc)) from exc
 
 
 @app.post("/api/nowcast/replay/reset")
@@ -409,8 +745,10 @@ def nowcast_replay_reset(start_index: int = Query(0, ge=0)) -> dict[str, Any]:
             replay = live_replay()
             replay.reset(start_index)
             return live_nowcast_payload(replay.status())
-    except ValueError as exc: raise HTTPException(status_code=422, detail=str(exc)) from exc
-    except Exception as exc: raise unavailable(str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        raise unavailable(str(exc)) from exc
 
 
 @app.post("/api/nowcast/replay/advance")
@@ -419,8 +757,10 @@ def nowcast_replay_advance(steps: int = Query(1, ge=1, le=3600)) -> dict[str, An
     try:
         with REPLAY_LOCK:
             return live_nowcast_payload(live_replay().advance(steps))
-    except ValueError as exc: raise HTTPException(status_code=422, detail=str(exc)) from exc
-    except Exception as exc: raise unavailable(str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        raise unavailable(str(exc)) from exc
 
 
 @app.get("/api/nowcast/events")
@@ -428,5 +768,12 @@ def nowcast_events() -> dict[str, Any]:
     try:
         with REPLAY_LOCK:
             replay = live_replay()
-            return {"mode": "HISTORICAL_REPLAY", "source_mode": "REAL_ADITYA_L1_HISTORICAL_REPLAY", "solexs": {"active": replay.solexs.active_event, "completed": replay.solexs.completed_events}, "helios": {"active": replay.helios.active_event, "completed": replay.helios.completed_events}, "master": {"active": replay.status()["master"]["active_event"], "completed": replay.master_events}}
-    except Exception as exc: raise unavailable(str(exc)) from exc
+            return {
+                "mode": "HISTORICAL_REPLAY",
+                "source_mode": "REAL_ADITYA_L1_HISTORICAL_REPLAY",
+                "solexs": {"active": replay.solexs.active_event, "completed": replay.solexs.completed_events},
+                "helios": {"active": replay.helios.active_event, "completed": replay.helios.completed_events},
+                "master": {"active": replay.status()["master"]["active_event"], "completed": replay.master_events},
+            }
+    except Exception as exc:
+        raise unavailable(str(exc)) from exc

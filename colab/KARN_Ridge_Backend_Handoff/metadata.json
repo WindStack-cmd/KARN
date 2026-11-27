@@ -1,0 +1,36 @@
+{
+    "model_name": "Ridge Regression",
+    "window_size_seconds": 600,
+    "forecast_horizon_seconds": 120,
+    "training_dates": [
+        "2026-05-08",
+        "2026-05-09"
+    ],
+    "test_date": "2026-05-10",
+    "metrics": {
+        "persistence": {
+            "MSE": 5674.772091492513,
+            "RMSE": 75.33108316951584,
+            "MAE": 15.387009567690825,
+            "R2": 0.9673319507381458
+        },
+        "ridge": {
+            "MSE": 4289.992520922373,
+            "RMSE": 65.49803448136724,
+            "MAE": 12.94547719830388,
+            "R2": 0.9753037329522746
+        }
+    },
+    "features": {
+        "name": "COUNTS",
+        "units": "counts/sec",
+        "input_shape": [
+            1,
+            600
+        ]
+    },
+    "dependencies": {
+        "numpy": "2.1.3",
+        "pandas": "2.2.3"
+    }
+}

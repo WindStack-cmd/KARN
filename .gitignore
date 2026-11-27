@@ -2,6 +2,8 @@
 .venv/
 venv/
 ml/venv/
+node_modules/
+frontend/dist/
 __pycache__/
 *.pyc
 *.pyo
@@ -12,7 +14,9 @@ __pycache__/
 
 # Environment files
 .env
+*.env
 ml/.env
+frontend/.env
 
 # Model binaries and tensors
 models/
@@ -26,12 +30,13 @@ data/processed/
 *.fits
 
 # Generated outputs (keep baseline metrics optional for review)
-# Generated outputs
 results/*
 !results/baseline_metrics.json
 !results/stage1_metrics.json
 !results/fusion_metrics.json
 !results/day11_report.md
+!results/forecast_backtest.json
+!results/forecast_backtest_flare.png
 
 # IDE and developer tooling
 .vscode/
