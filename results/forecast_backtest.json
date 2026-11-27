@@ -1,0 +1,235 @@
+{
+  "evaluation_label": "local sanity backtest (NOT an independent test; Colab training script/data are absent so training overlap cannot be completely ruled out)",
+  "generated_at_utc": "2026-11-27T10:49:56.291888+00:00",
+  "model_path": "models/forecast/ridge_model.pkl",
+  "feature": "solexs_flux (COUNTS)",
+  "units": "counts/s",
+  "window_size_seconds": 600,
+  "horizon_seconds": 120,
+  "flare_active_definition": "max(600s window) >= 120.0 or target >= 120.0 counts/s (>=95th percentile of SoLEXS_dataset.parquet)",
+  "solexs_parquet": {
+    "source": "data/raw/solexs_explorer/SoLEXS_dataset.parquet",
+    "dates_total": 25,
+    "date_range": [
+      "2025-09-01",
+      "2025-10-03"
+    ],
+    "chronological_split": {
+      "early_dates": [
+        "2025-09-01",
+        "2025-09-02",
+        "2025-09-03",
+        "2025-09-04",
+        "2025-09-05",
+        "2025-09-06",
+        "2025-09-07",
+        "2025-09-08",
+        "2025-09-09",
+        "2025-09-10",
+        "2025-09-11",
+        "2025-09-12",
+        "2025-09-13",
+        "2025-09-15",
+        "2025-09-16",
+        "2025-09-17",
+        "2025-09-18",
+        "2025-09-19",
+        "2025-09-20",
+        "2025-09-23"
+      ],
+      "late_dates": [
+        "2025-09-25",
+        "2025-09-30",
+        "2025-10-01",
+        "2025-10-02",
+        "2025-10-03"
+      ]
+    },
+    "all_dates": {
+      "overall": {
+        "persistence": {
+          "count": 1962294,
+          "mae": 7.8437858954876285,
+          "rmse": 20.556579854231465,
+          "r2": 0.9002656955350498
+        },
+        "ridge": {
+          "count": 1962294,
+          "mae": 6.616058193621843,
+          "rmse": 19.519303088840605,
+          "r2": 0.9100768608478085
+        }
+      },
+      "quiet_windows": {
+        "persistence": {
+          "count": 1780942,
+          "mae": 5.77209925982991,
+          "rmse": 8.001459417501126,
+          "r2": 0.7888413491529076
+        },
+        "ridge": {
+          "count": 1780942,
+          "mae": 4.664985850769203,
+          "rmse": 6.73511116002885,
+          "r2": 0.8503902143735096
+        }
+      },
+      "flare_active_windows": {
+        "persistence": {
+          "count": 181352,
+          "mae": 28.18849530195421,
+          "rmse": 62.79856280946847,
+          "r2": 0.8280762447155373
+        },
+        "ridge": {
+          "count": 181352,
+          "mae": 25.776291774859814,
+          "rmse": 60.63928926246123,
+          "r2": 0.8396958800795291
+        }
+      }
+    },
+    "early_chronological_slice": {
+      "overall": {
+        "persistence": {
+          "count": 1540405,
+          "mae": 6.608821056799997,
+          "rmse": 14.611125799450871,
+          "r2": 0.8773569783224617
+        },
+        "ridge": {
+          "count": 1540405,
+          "mae": 5.468875044702732,
+          "rmse": 13.648725448472268,
+          "r2": 0.8929812983687564
+        }
+      },
+      "quiet_windows": {
+        "persistence": {
+          "count": 1438781,
+          "mae": 5.35757283422564,
+          "rmse": 7.447873434746104,
+          "r2": 0.7768751195448977
+        },
+        "ridge": {
+          "count": 1438781,
+          "mae": 4.287359766951011,
+          "rmse": 6.199837928256385,
+          "r2": 0.8453876795079804
+        }
+      },
+      "flare_active_windows": {
+        "persistence": {
+          "count": 101624,
+          "mae": 24.3238506651972,
+          "rmse": 49.50385551664785,
+          "r2": 0.7438126742249719
+        },
+        "ridge": {
+          "count": 101624,
+          "mae": 22.19663357456673,
+          "rmse": 47.744393608911096,
+          "r2": 0.7616998284330636
+        }
+      }
+    },
+    "late_chronological_slice": {
+      "overall": {
+        "persistence": {
+          "count": 421889,
+          "mae": 12.352900881511488,
+          "rmse": 34.43830608104368,
+          "r2": 0.900598786595745
+        },
+        "ridge": {
+          "count": 421889,
+          "mae": 10.804663865992408,
+          "rmse": 33.04466931834687,
+          "r2": 0.9084810680738508
+        }
+      },
+      "quiet_windows": {
+        "persistence": {
+          "count": 342161,
+          "mae": 7.515175604466903,
+          "rmse": 9.99933040974742,
+          "r2": 0.6567570350385776
+        },
+        "ridge": {
+          "count": 342161,
+          "mae": 6.252896905804763,
+          "rmse": 8.62994170840123,
+          "r2": 0.7443324962816673
+        }
+      },
+      "flare_active_windows": {
+        "persistence": {
+          "count": 79728,
+          "mae": 33.11450180614088,
+          "rmse": 76.46386791175614,
+          "r2": 0.8419005222135303
+        },
+        "ridge": {
+          "count": 79728,
+          "mae": 30.339044947479028,
+          "rmse": 73.8819788431273,
+          "r2": 0.8523970805479153
+        }
+      }
+    }
+  },
+  "paired_fits_days": {
+    "overall": {
+      "persistence": {
+        "count": 84221,
+        "mae": 8.647427601192101,
+        "rmse": 15.91290180426871,
+        "r2": 0.9931813793639203
+      },
+      "ridge": {
+        "count": 84221,
+        "mae": 10.853462385929221,
+        "rmse": 24.79112461731933,
+        "r2": 0.9834502964157146
+      }
+    },
+    "quiet_windows": {
+      "persistence": {
+        "count": 69313,
+        "mae": 4.883008959358273,
+        "rmse": 6.755237151707215,
+        "r2": 0.8275591928318009
+      },
+      "ridge": {
+        "count": 69313,
+        "mae": 3.9020314894609798,
+        "rmse": 5.510319258571964,
+        "r2": 0.8852606538891226
+      }
+    },
+    "flare_active_windows": {
+      "persistence": {
+        "count": 14908,
+        "mae": 26.149651193989804,
+        "rmse": 34.90519856755603,
+        "r2": 0.9856437870055789
+      },
+      "ridge": {
+        "count": 14908,
+        "mae": 43.17332619911029,
+        "rmse": 57.7142776069285,
+        "r2": 0.9607512169661644
+      }
+    }
+  },
+  "flare_window_plot": {
+    "plot_path": "results/forecast_backtest_flare.png",
+    "peak_timestamp_utc": "2025-09-30T09:39:58+00:00",
+    "peak_actual_counts": 1772.0,
+    "peak_ridge_prediction": 728.6470684311602,
+    "peak_persistence_prediction": 568.0,
+    "window_start_utc": "2025-09-30T09:24:58+00:00",
+    "window_end_utc": "2025-09-30T09:54:58+00:00",
+    "window_points": 1801
+  }
+}
