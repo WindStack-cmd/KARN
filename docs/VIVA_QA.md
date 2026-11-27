@@ -40,8 +40,8 @@ Colab `R² = 0.9753` (`metadata.json`) was computed on `2026-05-10` (inherited, 
 ### 11. Why is `both = 0` in `nowcasting_summary.json`?
 All `13` HEL1OS triggers occurred on `2026-07-30` (where SoLEXS rose gradually to max smoothed ratio `2.98 < 3.0` threshold), and all `3` SoLEXS triggers occurred on `2026-08-01` (where HEL1OS 15s-median stayed `0.0`). Thus the two instruments never co-triggered within `300s`.
 
-### 12. Why is Fermi data not included?
-A full search of working files, `colab/`, notebooks, and git history found zero Fermi (GBM/LAT) data, scripts, or checkpoints. It is explicitly listed under *"Not included in this repository"* in `docs/MODEL_PROVENANCE.md`.
+### 12. Did you use Fermi data? (Why is Fermi not included?)
+**No.** A full search of working files, `colab/`, notebooks, git history, Desktop, Documents, and Downloads found zero Fermi (GBM/LAT) data, scripts, or checkpoints. It is explicitly listed under *"Not included in this repository"* and *"Not claimed"* in `docs/MODEL_PROVENANCE.md`.
 
 ### 13. What happens if a client sends bad input to `/api/forecast/prediction`?
 `ml/forecast_inference.py` (`validate_input`) returns HTTP `422` for: row count != `600`, missing `timestamp` or `solexs_flux` (including `solexs_rate`-only payloads), non-datetime/duplicate/decreasing timestamps, gaps `> 2s`, and `NaN`/`Inf` values. If `ridge_model.pkl` is missing, `/api/forecast/status` returns `model_available: false` and `/api/forecast/prediction` returns HTTP `503`.
@@ -55,8 +55,8 @@ No. It contains SoLEXS `COUNTS` only (no HEL1OS), so it cannot feed the dual-ins
 ### 16. How does the "Jump to real flare event" demo button work without cheating?
 It calls `POST /api/nowcast/replay/reset?start_index=15629` (`2026-07-30 16:20:30 UTC`) and `POST /api/nowcast/replay/advance?steps=955` to warm up the real 900s causal background, then auto-replays `60` real observations per `700ms` through the `16:36:54` trigger and recovery in ~`11.5s`. Zero detector thresholds or future peeks are altered.
 
-### 17. What is `ml/karn_lstm_v2.pth` and is it used in the app?
-It is a legacy GOES+DONKI script artifact (`ml/train_v2.py` + `ml/dataset_v2.py`, which synthesizes flux where GOES is missing). It has no saved metrics JSON and is **not** loaded by `ml/main.py` or the frontend.
+### 17. What happened to your earlier GOES model (`ml/karn_lstm_v2.pth`)? Is it used in the app?
+It is a **legacy prototype** (`ml/train_v2.py` + `ml/dataset_v2.py`) trained on 7 days of GOES-18 flux (`goes_flux_combined.csv`) plus `full_catalog_v2.csv` (`2,183` rows = `1,544` M, `300` Q, `254` C, `85` X), where `dataset_v2.py` synthesized Gaussian flare curves whenever real GOES coverage was absent. It has no saved metrics JSON, is **retired**, and is **not** loaded by `ml/main.py` or the frontend. An even earlier `ml/train_cnn.py` (`1787dde`) produced `baseline_cnn.pth` locally, which was never committed and is not on disk.
 
 ### 18. Why does the Replay UI say "HISTORICAL REPLAY" instead of "LIVE"?
 There is no live PRADAN/ISSDC Aditya-L1 streaming endpoint or credential in the repository. Labeling it **Historical Replay** ensures scientific transparency.
