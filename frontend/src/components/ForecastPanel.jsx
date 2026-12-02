@@ -4,10 +4,16 @@ import { api } from '../lib/api'
 
 const fmtNum = (val, digits = 3) => (val === null || val === undefined || Number.isNaN(Number(val))) ? '—' : Number(val).toFixed(digits)
 const fmtTime = (t) => t ? String(t).replace('T', ' ').slice(0, 19) : '—'
+const darkTooltip = {
+  contentStyle: { backgroundColor: '#0f1b2d', border: '1px solid #355174', borderRadius: 6, color: '#eaf1ff' },
+  labelStyle: { color: '#9ed0ff', fontWeight: 600 },
+  itemStyle: { color: '#eaf1ff' },
+}
 
 export default function ForecastPanel() {
   const [status, setStatus] = useState(null)
   const [backtest, setBacktest] = useState(null)
+  const [colabRef, setColabRef] = useState(null)
   const [windowType, setWindowType] = useState('latest')
   const [windowData, setWindowData] = useState(null)
   const [prediction, setPrediction] = useState(null)
@@ -27,7 +33,8 @@ export default function ForecastPanel() {
     Promise.allSettled([
       api.get('/forecast/status'),
       api.get('/forecast/backtest'),
-    ]).then(([statusRes, backtestRes]) => {
+      api.get('/experiments/summary'),
+    ]).then(([statusRes, backtestRes, expRes]) => {
       if (!active) return
       if (statusRes.status === 'fulfilled') {
         setStatus(statusRes.value.data)
@@ -36,6 +43,10 @@ export default function ForecastPanel() {
       }
       if (backtestRes.status === 'fulfilled') {
         setBacktest(backtestRes.value.data)
+      }
+      if (expRes.status === 'fulfilled') {
+        const refData = expRes.value.data?.artifacts?.current_reference?.data
+        setColabRef(refData?.current_snapshots?.colab_ridge_metadata || null)
       }
       setLoadingStatus(false)
     })
@@ -124,13 +135,17 @@ export default function ForecastPanel() {
   const parquetQuiet = backtest?.solexs_parquet?.all_dates?.quiet_windows
   const parquetFlare = backtest?.solexs_parquet?.all_dates?.flare_active_windows
   const pairedOverall = backtest?.paired_fits_days?.overall
+  const pairedQuiet = backtest?.paired_fits_days?.quiet_windows
+  const pairedFlare = backtest?.paired_fits_days?.flare_active_windows
+  const colabTrainDates = colabRef?.training_dates?.join(', ') || '2026-05-08, 2026-05-09'
+  const colabR2 = colabRef?.metrics?.ridge?.R2
 
   return (
     <div className="forecast-panel">
       <section className="card">
         <div className="card-title">Forecast Model Status & Provenance</div>
         <p className="muted">
-          <b>Provenance:</b> Ridge Regression, 120s ahead, input: 600s COUNTS (<code>solexs_flux</code>, counts/s).
+          <b>Provenance:</b> Ridge Regression, {status?.horizon_seconds ?? 120}s ahead, input: {status?.required_observations ?? 600}s COUNTS (<code>{status?.feature || 'solexs_flux'}</code>, {status?.units || 'counts/s'}).
         </p>
         {loadingStatus && <p className="muted">Checking forecast model availability…</p>}
         {error && (
@@ -204,14 +219,23 @@ export default function ForecastPanel() {
         {loadingRun && <div className="empty">Loading 600 observations and computing Ridge 120s forecast…</div>}
         {chartData.length > 0 && !loadingRun && (
           <>
-            <ResponsiveContainer width="100%" height={300}>
-              <LineChart data={chartData}>
+            <ResponsiveContainer width="100%" height={305}>
+              <LineChart data={chartData} margin={{ top: 26, right: 40, left: 8, bottom: 5 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#233044" />
                 <XAxis dataKey="time" minTickGap={45} />
                 <YAxis />
-                <Tooltip labelFormatter={(_, payload) => payload?.[0]?.payload?.fullTime || ''} />
+                <Tooltip
+                  {...darkTooltip}
+                  cursor={{ stroke: '#4e6b92', strokeDasharray: '3 3' }}
+                  labelFormatter={(_, payload) => payload?.[0]?.payload?.fullTime || ''}
+                />
                 <Legend />
-                <ReferenceLine x={chartData[chartData.length - 2]?.time} stroke="#4e6b92" strokeDasharray="3 3" label="t (now)" />
+                <ReferenceLine
+                  x={chartData[chartData.length - 2]?.time}
+                  stroke="#4e6b92"
+                  strokeDasharray="3 3"
+                  label={{ value: 't (now)', position: 'top', fill: '#9eb8db', fontSize: 11 }}
+                />
                 <Line dataKey="observed" name="Observed SoLEXS COUNTS (counts/s)" stroke="#6da9ff" dot={false} connectNulls={false} />
                 <Line dataKey="ridgeLine" name="Ridge forecast (t + 120s)" stroke="#ff8b6b" strokeDasharray="5 4" dot={{ r: 5 }} connectNulls />
                 <Line dataKey="persistenceLine" name="Persistence baseline y(t)" stroke="#ffd06b" strokeDasharray="3 3" dot={{ r: 4 }} connectNulls />
@@ -244,7 +268,7 @@ export default function ForecastPanel() {
             <div className="metric warn">
               <span>Delta (Ridge − Persistence)</span>
               <strong>{delta !== null ? `${delta >= 0 ? '+' : ''}${fmtNum(delta, 3)}` : '—'}</strong>
-              <small>counts/s change over 120s</small>
+              <small>counts/s change over {prediction.lead_seconds}s</small>
             </div>
           </div>
         </section>
@@ -255,44 +279,44 @@ export default function ForecastPanel() {
         {backtest ? (
           <>
             <p className="muted">
-              <b>Honest Findings:</b> Ridge beats Persistence on quiet windows (MAE <b>4.67 vs 5.77</b> counts/s on the 25-day Parquet; <b>3.90 vs 4.88</b> counts/s on the paired FITS days) and across the 25-day Parquet flare-active slice (<b>25.78 vs 28.19</b> counts/s), <b>while Persistence is lower-error on sharp flare-active segments of the paired FITS days (MAE 26.15 vs 43.17 counts/s)</b>. The 25-day parquet covers different dates (2025-09-01 to 2025-10-03) than the Colab training window (2026-05-08 to 2026-05-09), so this is date-disjoint, but labeled a <i>local sanity backtest</i> (not an independent test) because Colab training data/code are absent. Colab handoff metrics (R² 0.9753) are inherited and not reproducible locally.
+              <b>Honest Findings:</b> Ridge beats Persistence on quiet windows (MAE <b>{fmtNum(parquetQuiet?.ridge?.mae, 2)} vs {fmtNum(parquetQuiet?.persistence?.mae, 2)}</b> counts/s on the {backtest.solexs_parquet?.dates_total ?? 25}-day Parquet; <b>{fmtNum(pairedQuiet?.ridge?.mae, 2)} vs {fmtNum(pairedQuiet?.persistence?.mae, 2)}</b> counts/s on the paired FITS days) and across the {backtest.solexs_parquet?.dates_total ?? 25}-day Parquet flare-active slice (<b>{fmtNum(parquetFlare?.ridge?.mae, 2)} vs {fmtNum(parquetFlare?.persistence?.mae, 2)}</b> counts/s), <b>while Persistence is lower-error on sharp flare-active segments of the paired FITS days (MAE {fmtNum(pairedFlare?.persistence?.mae, 2)} vs {fmtNum(pairedFlare?.ridge?.mae, 2)} counts/s)</b>. The {backtest.solexs_parquet?.dates_total ?? 25}-day parquet covers different dates ({backtest.solexs_parquet?.date_range?.join(' to ') || '2025-09-01 to 2025-10-03'}) than the Colab training window ({colabTrainDates}), so this is date-disjoint, but labeled a <i>local sanity backtest</i> (not an independent test) because Colab raw archives live outside the repo.{colabR2 !== undefined ? ` Colab handoff metrics (R² ${fmtNum(colabR2, 4)}) are inherited.` : ''}
             </p>
             <div className="table-wrap">
               <table className="metrics-table">
-              <thead>
-                <tr>
-                  <th>Dataset / Slice</th>
-                  <th>Windows</th>
-                  <th>Persistence MAE / RMSE / R²</th>
-                  <th>Ridge MAE / RMSE / R²</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>SoLEXS Parquet (25 days, Overall)</td>
-                  <td>{parquetOverall?.ridge?.count?.toLocaleString() ?? '—'}</td>
-                  <td>{fmtNum(parquetOverall?.persistence?.mae, 2)} / {fmtNum(parquetOverall?.persistence?.rmse, 2)} / {fmtNum(parquetOverall?.persistence?.r2, 4)}</td>
-                  <td><b>{fmtNum(parquetOverall?.ridge?.mae, 2)} / {fmtNum(parquetOverall?.ridge?.rmse, 2)} / {fmtNum(parquetOverall?.ridge?.r2, 4)}</b></td>
-                </tr>
-                <tr>
-                  <td>SoLEXS Parquet — Quiet windows</td>
-                  <td>{parquetQuiet?.ridge?.count?.toLocaleString() ?? '—'}</td>
-                  <td>{fmtNum(parquetQuiet?.persistence?.mae, 2)} / {fmtNum(parquetQuiet?.persistence?.rmse, 2)} / {fmtNum(parquetQuiet?.persistence?.r2, 4)}</td>
-                  <td><b>{fmtNum(parquetQuiet?.ridge?.mae, 2)} / {fmtNum(parquetQuiet?.ridge?.rmse, 2)} / {fmtNum(parquetQuiet?.ridge?.r2, 4)}</b></td>
-                </tr>
-                <tr>
-                  <td>SoLEXS Parquet — Flare-active windows</td>
-                  <td>{parquetFlare?.ridge?.count?.toLocaleString() ?? '—'}</td>
-                  <td>{fmtNum(parquetFlare?.persistence?.mae, 2)} / {fmtNum(parquetFlare?.persistence?.rmse, 2)} / {fmtNum(parquetFlare?.persistence?.r2, 4)}</td>
-                  <td><b>{fmtNum(parquetFlare?.ridge?.mae, 2)} / {fmtNum(parquetFlare?.ridge?.rmse, 2)} / {fmtNum(parquetFlare?.ridge?.r2, 4)}</b></td>
-                </tr>
-                <tr>
-                  <td>Paired FITS days (2026-07-30 & 08-01)</td>
-                  <td>{pairedOverall?.ridge?.count?.toLocaleString() ?? '—'}</td>
-                  <td><b>{fmtNum(pairedOverall?.persistence?.mae, 2)} / {fmtNum(pairedOverall?.persistence?.rmse, 2)} / {fmtNum(pairedOverall?.persistence?.r2, 4)}</b></td>
-                  <td>{fmtNum(pairedOverall?.ridge?.mae, 2)} / {fmtNum(pairedOverall?.ridge?.rmse, 2)} / {fmtNum(pairedOverall?.ridge?.r2, 4)}</td>
-                </tr>
-              </tbody>
+                <thead>
+                  <tr>
+                    <th>Dataset / Slice</th>
+                    <th>Windows</th>
+                    <th>Persistence MAE / RMSE / R²</th>
+                    <th>Ridge MAE / RMSE / R²</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>SoLEXS Parquet ({backtest.solexs_parquet?.dates_total ?? 25} days, Overall)</td>
+                    <td>{parquetOverall?.ridge?.count?.toLocaleString() ?? '—'}</td>
+                    <td>{fmtNum(parquetOverall?.persistence?.mae, 2)} / {fmtNum(parquetOverall?.persistence?.rmse, 2)} / {fmtNum(parquetOverall?.persistence?.r2, 4)}</td>
+                    <td><b>{fmtNum(parquetOverall?.ridge?.mae, 2)} / {fmtNum(parquetOverall?.ridge?.rmse, 2)} / {fmtNum(parquetOverall?.ridge?.r2, 4)}</b></td>
+                  </tr>
+                  <tr>
+                    <td>SoLEXS Parquet — Quiet windows</td>
+                    <td>{parquetQuiet?.ridge?.count?.toLocaleString() ?? '—'}</td>
+                    <td>{fmtNum(parquetQuiet?.persistence?.mae, 2)} / {fmtNum(parquetQuiet?.persistence?.rmse, 2)} / {fmtNum(parquetQuiet?.persistence?.r2, 4)}</td>
+                    <td><b>{fmtNum(parquetQuiet?.ridge?.mae, 2)} / {fmtNum(parquetQuiet?.ridge?.rmse, 2)} / {fmtNum(parquetQuiet?.ridge?.r2, 4)}</b></td>
+                  </tr>
+                  <tr>
+                    <td>SoLEXS Parquet — Flare-active windows</td>
+                    <td>{parquetFlare?.ridge?.count?.toLocaleString() ?? '—'}</td>
+                    <td>{fmtNum(parquetFlare?.persistence?.mae, 2)} / {fmtNum(parquetFlare?.persistence?.rmse, 2)} / {fmtNum(parquetFlare?.persistence?.r2, 4)}</td>
+                    <td><b>{fmtNum(parquetFlare?.ridge?.mae, 2)} / {fmtNum(parquetFlare?.ridge?.rmse, 2)} / {fmtNum(parquetFlare?.ridge?.r2, 4)}</b></td>
+                  </tr>
+                  <tr>
+                    <td>Paired FITS days (2026-07-30 & 08-01)</td>
+                    <td>{pairedOverall?.ridge?.count?.toLocaleString() ?? '—'}</td>
+                    <td><b>{fmtNum(pairedOverall?.persistence?.mae, 2)} / {fmtNum(pairedOverall?.persistence?.rmse, 2)} / {fmtNum(pairedOverall?.persistence?.r2, 4)}</b></td>
+                    <td>{fmtNum(pairedOverall?.ridge?.mae, 2)} / {fmtNum(pairedOverall?.ridge?.rmse, 2)} / {fmtNum(pairedOverall?.ridge?.r2, 4)}</td>
+                  </tr>
+                </tbody>
               </table>
             </div>
           </>
