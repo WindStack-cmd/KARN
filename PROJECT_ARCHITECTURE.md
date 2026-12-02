@@ -27,7 +27,7 @@ Stored Ridge artifact (models/forecast/ridge_model.pkl)
 
 ## Frontend
 
-The React/Vite application loads API data through `frontend/src/lib/api.js` (defaulting to `http://127.0.0.1:8001/api`). Navigation includes Overview, Live Telemetry, Nowcasting, Flare Detection, Forecast, Model Evaluation, Dataset, and About / Methodology views.
+The React/Vite application loads API data through `frontend/src/lib/api.js` (defaulting to `http://127.0.0.1:8001/api`). Navigation includes Overview, Live Telemetry, Nowcasting, Flare Detection, Forecast, Model Evaluation, Research (read-only `/api/experiments/summary`), Dataset, and About / Methodology views.
 
 ## Integrity Boundaries
 
