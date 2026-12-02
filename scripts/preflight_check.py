@@ -29,6 +29,12 @@ def main() -> int:
         ROOT / "data" / "processed" / "training_windows" / "scaler.npz",
         ROOT / "data" / "processed" / "nowcasting" / "nowcasting_summary.json",
         ROOT / "results" / "forecast_backtest.json",
+        ROOT / "results" / "experiments" / "current_reference.json",
+        ROOT / "results" / "experiments" / "forecast_v2.json",
+        ROOT / "results" / "experiments" / "onset_forecast.json",
+        ROOT / "results" / "experiments" / "nowcast_event_eval.json",
+        ROOT / "results" / "experiments" / "solexs_goes_calibration.json",
+        ROOT / "results" / "experiments" / "comparison_current_vs_after.md",
     ]
     missing = [str(p.relative_to(ROOT)) for p in required_files if not p.exists()]
     results.append(check("Model & data artifacts", not missing, "all present" if not missing else f"missing {missing}"))
@@ -70,6 +76,12 @@ def main() -> int:
 
     ev = client.get("/api/evaluation")
     results.append(check("GET /api/evaluation", ev.status_code == 200 and "official_usable_events" in ev.json(), f"status={ev.status_code}"))
+
+    exp = client.get("/api/experiments/summary")
+    exp_ok = exp.status_code == 200 and exp.json().get("experimental") is True and all(
+        v.get("available") is True for v in exp.json().get("artifacts", {}).values()
+    )
+    results.append(check("GET /api/experiments/summary", exp_ok, f"status={exp.status_code}"))
 
     # 4. Pytest suite
     proc = subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=ROOT, capture_output=True, text=True)

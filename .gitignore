@@ -39,6 +39,8 @@ results/*
 !results/forecast_backtest_flare.png
 !results/ridge_reproduction.json
 !results/ridge_reproduction.md
+!results/experiments/
+!results/experiments/*
 
 # IDE and developer tooling
 .vscode/

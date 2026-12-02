@@ -4,14 +4,14 @@
 
 ---
 
-## 0:00 – 1:00 | Overview (Two Independent Engines + Data Provenance)
+## 0:00 – 1:00 | Overview (Two Independent Engines + Independent 25-Day Validation)
 1. **Click:** Start on **Overview**.
 2. **Point out:**
-   - The top banner and metric cards showing **Primary nowcasting: Causal (T=0)** and **Forecasting: Ridge (T+120s)**.
-   - The **Engine 1 (Nowcasting)** and **Engine 2 (Forecasting)** side-by-side cards.
-   - The **Data & Evaluation Provenance** card: `2` paired SoLEXS+HEL1OS FITS days (`86,378` synchronized 1s rows), `25` SoLEXS-only Parquet days (`2,160,000` rows), and `3` C, `1` M, `0` X overlapping official NOAA/NCEI flare **events**.
+   - The top banner and metric cards showing **Primary nowcasting: Causal (T=0)**, **Forecasting: Ridge (T+120s)**, and **Indep. 25d precision (`98.45%`)** alongside the **Independent nowcaster validation** block (`25` days of `2025`, `139` official NOAA events: `83/139` detected, `13/13` M-class, `70/126` C-class with 95% Wilson CIs, `0` X-class, `TSS 0.2410`).
+   - Note explicitly: *"Minute-level recall is low because the detector flags the conspicuous core of each flare; exploratory CNN-LSTM is an archived baseline, not used for decisions."*
+   - The **Engine 1 (Nowcasting)** and **Engine 2 (Forecasting)** side-by-side cards and **Data & Evaluation Provenance** card.
 3. **What to say:**
-   > "KARN separates real-time causal nowcasting at T=0 from 120-second count-rate forecasting at T+120s. Everything shown here is backed by local Aditya-L1 telemetry and saved artifacts—no synthetic flares, no live-feed spoofing, and no unverified claims."
+   > "KARN separates real-time causal nowcasting at T=0 from 120-second count-rate forecasting at T+120s. Everything shown here is backed by local Aditya-L1 telemetry and saved JSON artifacts—no synthetic flares, no live-feed spoofing, and no unverified claims."
 
 ---
 
@@ -42,10 +42,11 @@
 
 ---
 
-## 4:00 – 5:00 | Model Evaluation & Provenance
+## 4:00 – 5:00 | Model Evaluation, Research & Methodology
 1. **Click:** **Model Evaluation** in the left sidebar.
 2. **Point out:**
-   - Official NOAA/NCEI overlapping events (`3` C, `1` M, `0` X) and the bar chart of per-second label counts (`seconds (rows)`: `80,433` Quiet, `1,924` C, `4,021` M, `0` X).
-   - Archived exploratory neural classifier diagnostic: `3.92%` flare precision, `22,097` false-positive Quiet windows, `0` validation flare windows (blocking threshold calibration).
-3. **What to say:**
-   > "Two paired days are not enough for deep-learning generalization, which is why we present the deterministic causal detector as primary and document the neural classifier's false-positive burden transparently."
+   - Official NOAA/NCEI overlapping paired-day events (`3` C, `1` M, `0` X) and the grouped bar chart (`Quiet` / `C-class` / `M-class`) per partition (`day_20260730`, `day_20260801`).
+   - **Independent nowcaster validation (`25` days of `2025`, `139` NOAA events):** `98.45%` precision (`TP 954, FP 15`), `83/139` (`59.71%`) events detected (`13/13` M-class, `70/126` C-class), median peak lag `+6.0s`, plus the explicit warning that paired 2026 days are in-sample (`NOT INDEPENDENT`) and HEL1OS was evaluated only there (`FAR 0.861`, `1/5` hits, `9` unmatched triggers).
+3. **Briefly show:** **Research** (Gate A promotion criteria not met / baseline Ridge retained; Pre-Onset Quiet headline; PRELIMINARY calibration with Always-C baseline) and **About / Methodology** (concise provenance summary).
+4. **What to say:**
+   > "Two paired days are not enough for deep-learning generalization, so our primary causal detector is backed by independent 25-day validation against official 2025 NOAA catalogs, while every experimental improvement stays isolated in the Research view."
