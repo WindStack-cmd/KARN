@@ -1,0 +1,131 @@
+{
+  "generated_utc": "2026-12-02T09:24:53.403449+00:00",
+  "count": 25,
+  "artifacts": [
+    {
+      "path": "models/forecast_v2/hgb_eng_logdelta.pkl",
+      "bytes": 1514598,
+      "sha256": "ac38479b4a0ac14738e06c349f0b1d6ae3e83c94e43faf3ab7e600e5aa1a4c2a"
+    },
+    {
+      "path": "models/forecast_v2/mlp_eng_logdelta.pt",
+      "bytes": 35009,
+      "sha256": "89197dbe24ac360f59857bea576e6d6defe9766d93515f3e42e95e5bfdae9846"
+    },
+    {
+      "path": "models/forecast_v2/onset_hgb_classifier.pkl",
+      "bytes": 1514800,
+      "sha256": "002b8b14279039b82e3220754e73a8ec92e2658136ae7831188ee98b17c7d415"
+    },
+    {
+      "path": "models/forecast_v2/onset_logreg_balanced.pkl",
+      "bytes": 2897,
+      "sha256": "d91c08ed1e8f240066b66bb82752f8bfb2f6dd53b1fbd810dc336068e2496c7c"
+    },
+    {
+      "path": "models/forecast_v2/ridge_eng_logdelta.pkl",
+      "bytes": 2625,
+      "sha256": "c0af1a2846a24ee07cbe7bc0f0aa6bad6326dd0ab4ba2ac60ab496f375e7e230"
+    },
+    {
+      "path": "models/forecast_v2/ridge_log1p.pkl",
+      "bytes": 5281,
+      "sha256": "b081d9390dfc57c4852c6b8d370a0583298cf138e0a6df77f54d9d57443ce196"
+    },
+    {
+      "path": "models/forecast_v2/v2_metadata.json",
+      "bytes": 1205,
+      "sha256": "5dbb94e194ab7042f6c614b49dbdd93e60d9ae9dcffe94f93028b098c7f69631"
+    },
+    {
+      "path": "results/experiments/comparison_current_vs_after.json",
+      "bytes": 8226,
+      "sha256": "5d3125745112fd72a90fbc44e8c2bb704c85ea158eb22882a33f01a6a941b57a"
+    },
+    {
+      "path": "results/experiments/comparison_current_vs_after.md",
+      "bytes": 6293,
+      "sha256": "bb6c03312d10c73b0405bff79e1036159ca1748ce7f323b932804cd82eba3b8e"
+    },
+    {
+      "path": "results/experiments/current_reference.json",
+      "bytes": 18186,
+      "sha256": "50e5b4abf9c35c7589a984121064b2e20de1a1597e84295b0483b5fa09cd29af"
+    },
+    {
+      "path": "results/experiments/forecast_v2.json",
+      "bytes": 54841,
+      "sha256": "ddd9f7f26c75e67d521081e3158e66dd4e9b327d96c828a7caa0998dabc75a01"
+    },
+    {
+      "path": "results/experiments/forecast_v2_comparison.png",
+      "bytes": 81713,
+      "sha256": "0da8f63e40cff6fcfd3f241dfed4cef87941b725e1f8cc102569855c285073b6"
+    },
+    {
+      "path": "results/experiments/forecast_v2_flare_trace.png",
+      "bytes": 268759,
+      "sha256": "e835a2adf85c9d6b33655160391c8b93272bc1ef944e02b1222d808a04000ce5"
+    },
+    {
+      "path": "results/experiments/nowcast_event_eval.json",
+      "bytes": 261966,
+      "sha256": "03ca9134128041019e999078c0b227e9de62ff49b3a53f9262b4c2ba8555e931"
+    },
+    {
+      "path": "results/experiments/nowcast_event_eval.md",
+      "bytes": 2855,
+      "sha256": "8771e093689c32d0b4d37c7331eb17d1aee3346fffdab8f1f47ff724319426c7"
+    },
+    {
+      "path": "results/experiments/nowcast_event_eval.png",
+      "bytes": 73493,
+      "sha256": "35f2c69b48ce1620df14708b43178cd980e231c36878496520c906d05271f54f"
+    },
+    {
+      "path": "results/experiments/onset_forecast.json",
+      "bytes": 92521,
+      "sha256": "f4666c9b10ea7dff87dca7650045b85edd6db5362ede591c99c8857cc4f6dc82"
+    },
+    {
+      "path": "results/experiments/onset_forecast_skill.png",
+      "bytes": 119902,
+      "sha256": "a18b9fb012996cf8601f5ffb654cfd003f73149ae054065c5c2579fd04f5568a"
+    },
+    {
+      "path": "results/experiments/solexs_25day_detected_events.csv",
+      "bytes": 16855,
+      "sha256": "f9c53041b4fc62def7dcdc6018c54be98377233d693109bade2a20f40b2d22a1"
+    },
+    {
+      "path": "results/experiments/solexs_goes_calibration.json",
+      "bytes": 59510,
+      "sha256": "76967de7a9822db6ce5d4f88e528422a7effceb1c3b08e94063f6a71503a6b76"
+    },
+    {
+      "path": "results/experiments/solexs_goes_calibration.md",
+      "bytes": 1621,
+      "sha256": "17e625c8a6c5d400b1eba1d7b70ad0cf942faae47bdd1a07010a0c5a70f4f866"
+    },
+    {
+      "path": "results/experiments/solexs_goes_calibration.png",
+      "bytes": 168852,
+      "sha256": "87527e0e1589f96edcc8ed3024bed8ea5602b8bed1e480f551882ab3ebf927b3"
+    },
+    {
+      "path": "data/official/noaa_ncei_goes_flare_report_2025.csv",
+      "bytes": 626822,
+      "sha256": "055903293d624c73fd26f3f078f3fb2691b9612fb8bb08117ae3bda20ca770ac"
+    },
+    {
+      "path": "data/official/noaa_ncei_goes_flare_report_2026.csv",
+      "bytes": 394670,
+      "sha256": "704ccb174c9e739b3c5826ecb6ff188e2d0cea3fa8b0594f95b932cc929181b4"
+    },
+    {
+      "path": "data/official/README.md",
+      "bytes": 943,
+      "sha256": "65ef110ab0d7ec9ad0616b6e6f44ae82869446ba5a961d5a9ef2a231bf99f43a"
+    }
+  ]
+}

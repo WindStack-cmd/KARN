@@ -1,0 +1,2909 @@
+{
+  "generated_at_utc": "2026-11-27T12:47:33.945497+00:00",
+  "seed": 42,
+  "event_rule": {
+    "description": "Sustained 30s exceedance of max(3.0 * trailing_900s_q20_baseline, train_quiet_p95) occurring inside (t, t+120s], where train_quiet_p95=70.00 counts/s is the 95th percentile of training quiet samples (<120 counts/s).",
+    "train_quiet_p95_counts": 70.0,
+    "sustained_seconds": 30,
+    "horizon_seconds": 120,
+    "training_base_rate": 0.008332806310256834
+  },
+  "splits": {
+    "parquet_chronological": {
+      "train": [
+        "2025-09-01",
+        "2025-09-02",
+        "2025-09-03",
+        "2025-09-04",
+        "2025-09-05",
+        "2025-09-06",
+        "2025-09-07",
+        "2025-09-08",
+        "2025-09-09",
+        "2025-09-10",
+        "2025-09-11",
+        "2025-09-12",
+        "2025-09-13",
+        "2025-09-15",
+        "2025-09-16",
+        "2025-09-17",
+        "2025-09-18"
+      ],
+      "val": [
+        "2025-09-19",
+        "2025-09-20",
+        "2025-09-23",
+        "2025-09-25"
+      ],
+      "test": [
+        "2025-09-30",
+        "2025-10-01",
+        "2025-10-02",
+        "2025-10-03"
+      ]
+    },
+    "paired_fits_out_of_time": [
+      "2026-07-30",
+      "2026-08-01"
+    ]
+  },
+  "leakage_audit": {
+    "parquet_test": {
+      "eval_date_range": [
+        "2025-09-30",
+        "2025-10-03"
+      ],
+      "eval_dates": [
+        "2025-09-30",
+        "2025-10-01",
+        "2025-10-02",
+        "2025-10-03"
+      ],
+      "overlap_with_model_train": [],
+      "overlap_with_colab_ridge_train": [],
+      "overlap_with_paired_dev_dates": [],
+      "disjoint_from_model_train": true,
+      "disjoint_from_colab_ridge_train": true,
+      "independent_of_paired_dev_dates": true
+    },
+    "paired_fits_test": {
+      "eval_date_range": [
+        "2026-07-30",
+        "2026-08-01"
+      ],
+      "eval_dates": [
+        "2026-07-30",
+        "2026-08-01"
+      ],
+      "overlap_with_model_train": [],
+      "overlap_with_colab_ridge_train": [],
+      "overlap_with_paired_dev_dates": [
+        "2026-07-30",
+        "2026-08-01"
+      ],
+      "disjoint_from_model_train": true,
+      "disjoint_from_colab_ridge_train": true,
+      "independent_of_paired_dev_dates": false
+    }
+  },
+  "feature_count": 50,
+  "tuning_val_only": {
+    "logreg_trials": [
+      {
+        "C": 0.01,
+        "val_thr_cal": 0.013773210845081414,
+        "val_tss": 0.9383488557570685,
+        "val_brier": 0.003032740477604298
+      },
+      {
+        "C": 0.1,
+        "val_thr_cal": 0.011224105568819052,
+        "val_tss": 0.9398679610126774,
+        "val_brier": 0.003176157770662741
+      },
+      {
+        "C": 1.0,
+        "val_thr_cal": 0.009346358210918237,
+        "val_tss": 0.9391348000216653,
+        "val_brier": 0.0033468957884815495
+      },
+      {
+        "C": 10.0,
+        "val_thr_cal": 0.009341320694698061,
+        "val_tss": 0.9391348000216653,
+        "val_brier": 0.003305922430436372
+      }
+    ],
+    "best_logreg_C": 0.1,
+    "best_logreg_threshold_prior_cal": 0.011224105568819052,
+    "hgb_trials": [
+      {
+        "weighted": false,
+        "max_iter": 150,
+        "max_leaf_nodes": 31,
+        "learning_rate": 0.05,
+        "min_samples_leaf": 100,
+        "l2_regularization": 5.0,
+        "val_thr_cal": 0.0013416306761249177,
+        "val_tss": 0.945395155500006,
+        "val_brier": 0.0030160615362343768
+      },
+      {
+        "weighted": false,
+        "max_iter": 200,
+        "max_leaf_nodes": 63,
+        "learning_rate": 0.05,
+        "min_samples_leaf": 50,
+        "l2_regularization": 5.0,
+        "val_thr_cal": 0.0005829030084179406,
+        "val_tss": 0.9476011089337718,
+        "val_brier": 0.0030404581900938324
+      },
+      {
+        "weighted": true,
+        "max_iter": 150,
+        "max_leaf_nodes": 31,
+        "learning_rate": 0.05,
+        "min_samples_leaf": 100,
+        "l2_regularization": 5.0,
+        "val_thr_cal": 0.0001,
+        "val_tss": 0.9357868825072018,
+        "val_brier": 0.0027693435425167464
+      },
+      {
+        "weighted": true,
+        "max_iter": 200,
+        "max_leaf_nodes": 63,
+        "learning_rate": 0.05,
+        "min_samples_leaf": 50,
+        "l2_regularization": 10.0,
+        "val_thr_cal": 0.0001,
+        "val_tss": 0.9309123294417639,
+        "val_brier": 0.002964915579049673
+      }
+    ],
+    "best_hgb_config": {
+      "weighted": false,
+      "max_iter": 200,
+      "max_leaf_nodes": 63,
+      "learning_rate": 0.05,
+      "min_samples_leaf": 50,
+      "l2_regularization": 5.0
+    },
+    "best_hgb_threshold_prior_cal": 0.0005829030084179406,
+    "calibration_note": "class_weight/sample_weight outputs are Bayes-prior adjusted back to training base rate (zero extra val fit parameters) before computing threshold and Brier/BSS."
+  },
+  "validation_evaluation": {
+    "episodes": 7,
+    "total_windows": 312232,
+    "positive_windows": 3135,
+    "persistence_positive_windows": 2505,
+    "pure_onset_windows_from_quiet": 835,
+    "slices": {
+      "all_windows": {
+        "persistence_rule": {
+          "metrics": {
+            "total": 312232,
+            "positives": 3135,
+            "negatives": 309097,
+            "predicted_positives": 2505,
+            "tp": 2300,
+            "fp": 205,
+            "fn": 835,
+            "tn": 308892,
+            "pod": 0.733652312599681,
+            "pofd": 0.0006632222247385125,
+            "far_ratio": 0.08183632734530938,
+            "precision": 0.9181636726546906,
+            "f1": 0.8156028368794326,
+            "csi": 0.688622754491018,
+            "tss": 0.7329890903749425,
+            "hss": 0.8139433880526812,
+            "observed_rate": 0.01004061082784596,
+            "predicted_rate": 0.008022880422250122,
+            "brier": null,
+            "brier_climatology": null,
+            "bss": null
+          },
+          "bootstrap_cis": {
+            "tss_ci": {
+              "point": 0.7329890903749425,
+              "ci_low": 0.6008739436934687,
+              "ci_high": 0.7772762675806569,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "hss_ci": {
+              "point": 0.8139433880526812,
+              "ci_low": 0.7056359075536857,
+              "ci_high": 0.8475563505599983,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pod_ci": {
+              "point": 0.733652312599681,
+              "ci_low": 0.6015180265654649,
+              "ci_high": 0.7780373831775701,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pofd_ci": {
+              "point": 0.0006632222247385125,
+              "ci_low": 0.00040216633599656816,
+              "ci_high": 0.0009410226439764645,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "tss_diff_vs_persistence_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            }
+          }
+        },
+        "climatology": {
+          "metrics": {
+            "total": 312232,
+            "positives": 3135,
+            "negatives": 309097,
+            "predicted_positives": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 3135,
+            "tn": 309097,
+            "pod": 0.0,
+            "pofd": 0.0,
+            "far_ratio": 0.0,
+            "precision": null,
+            "f1": 0.0,
+            "csi": 0.0,
+            "tss": 0.0,
+            "hss": 0.0,
+            "observed_rate": 0.01004061082784596,
+            "predicted_rate": 0.0,
+            "brier": 0.009942713558320004,
+            "brier_climatology": 0.009942713558320004,
+            "bss": 0.0,
+            "reliability_bins": [
+              {
+                "bin_low": 0.0,
+                "bin_high": 0.2,
+                "count": 312232,
+                "positives": 3135,
+                "mean_pred_prob": 0.008332806310256834,
+                "observed_freq": 0.01004061082784596
+              },
+              {
+                "bin_low": 0.2,
+                "bin_high": 0.4,
+                "count": 0,
+                "positives": 0,
+                "mean_pred_prob": null,
+                "observed_freq": null
+              },
+              {
+                "bin_low": 0.4,
+                "bin_high": 0.6000000000000001,
+                "count": 0,
+                "positives": 0,
+                "mean_pred_prob": null,
+                "observed_freq": null
+              },
+              {
+                "bin_low": 0.6000000000000001,
+                "bin_high": 0.8,
+                "count": 0,
+                "positives": 0,
+                "mean_pred_prob": null,
+                "observed_freq": null
+              },
+              {
+                "bin_low": 0.8,
+                "bin_high": 1.0,
+                "count": 0,
+                "positives": 0,
+                "mean_pred_prob": null,
+                "observed_freq": null
+              }
+            ]
+          },
+          "bootstrap_cis": {
+            "tss_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "hss_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pod_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pofd_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "tss_diff_vs_persistence_ci": {
+              "point": -0.7329890903749425,
+              "ci_low": -0.7772762675806569,
+              "ci_high": -0.6008739436934687,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "bss_ci": {
+              "point": 0.0,
+              "ci_low": -2.220446049250313e-16,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            }
+          }
+        },
+        "logreg_balanced": {
+          "metrics": {
+            "total": 312232,
+            "positives": 3135,
+            "negatives": 309097,
+            "predicted_positives": 9073,
+            "tp": 3008,
+            "fp": 6065,
+            "fn": 127,
+            "tn": 303032,
+            "pod": 0.9594896331738437,
+            "pofd": 0.019621672161166236,
+            "far_ratio": 0.6684668797531136,
+            "precision": 0.33153312024688636,
+            "f1": 0.4927916120576671,
+            "csi": 0.3269565217391304,
+            "tss": 0.9398679610126774,
+            "hss": 0.48510715160472756,
+            "observed_rate": 0.01004061082784596,
+            "predicted_rate": 0.02905852058725563,
+            "brier": 0.003176157770662741,
+            "brier_climatology": 0.009942713558320004,
+            "bss": 0.680554231796716,
+            "reliability_bins": [
+              {
+                "bin_low": 0.0,
+                "bin_high": 0.2,
+                "count": 308439,
+                "positives": 396,
+                "mean_pred_prob": 0.0011847964532945064,
+                "observed_freq": 0.0012838843336932101
+              },
+              {
+                "bin_low": 0.2,
+                "bin_high": 0.4,
+                "count": 545,
+                "positives": 182,
+                "mean_pred_prob": 0.2878247460279784,
+                "observed_freq": 0.3339449541284404
+              },
+              {
+                "bin_low": 0.4,
+                "bin_high": 0.6000000000000001,
+                "count": 381,
+                "positives": 189,
+                "mean_pred_prob": 0.4958480085409104,
+                "observed_freq": 0.49606299212598426
+              },
+              {
+                "bin_low": 0.6000000000000001,
+                "bin_high": 0.8,
+                "count": 409,
+                "positives": 264,
+                "mean_pred_prob": 0.7028292073247744,
+                "observed_freq": 0.6454767726161369
+              },
+              {
+                "bin_low": 0.8,
+                "bin_high": 1.0,
+                "count": 2458,
+                "positives": 2104,
+                "mean_pred_prob": 0.9679131800655166,
+                "observed_freq": 0.8559804719283971
+              }
+            ]
+          },
+          "bootstrap_cis": {
+            "tss_ci": {
+              "point": 0.9398679610126774,
+              "ci_low": 0.8712597795540932,
+              "ci_high": 0.9759247726362575,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "hss_ci": {
+              "point": 0.48510715160472756,
+              "ci_low": 0.32586233634153605,
+              "ci_high": 0.6170442210054847,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pod_ci": {
+              "point": 0.9594896331738437,
+              "ci_low": 0.8912639405204461,
+              "ci_high": 0.9951432734337057,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pofd_ci": {
+              "point": 0.019621672161166236,
+              "ci_low": 0.015456592846801438,
+              "ci_high": 0.024430778442747905,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "tss_diff_vs_persistence_ci": {
+              "point": 0.2068788706377349,
+              "ci_low": 0.13462279827185109,
+              "ci_high": 0.29581748606834235,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "bss_ci": {
+              "point": 0.6805542317967159,
+              "ci_low": 0.5687270288564427,
+              "ci_high": 0.7296087533018387,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            }
+          }
+        },
+        "hgb_classifier": {
+          "metrics": {
+            "total": 312232,
+            "positives": 3135,
+            "negatives": 309097,
+            "predicted_positives": 9073,
+            "tp": 3032,
+            "fp": 6041,
+            "fn": 103,
+            "tn": 303056,
+            "pod": 0.9671451355661882,
+            "pofd": 0.01954402663241636,
+            "far_ratio": 0.665821668687314,
+            "precision": 0.334178331312686,
+            "f1": 0.4967234600262123,
+            "csi": 0.3304272013949433,
+            "tss": 0.9476011089337718,
+            "hss": 0.4890985690341483,
+            "observed_rate": 0.01004061082784596,
+            "predicted_rate": 0.02905852058725563,
+            "brier": 0.0030404581900938324,
+            "brier_climatology": 0.009942713558320004,
+            "bss": 0.6942023752107799,
+            "reliability_bins": [
+              {
+                "bin_low": 0.0,
+                "bin_high": 0.2,
+                "count": 309036,
+                "positives": 521,
+                "mean_pred_prob": 0.00031361055703426884,
+                "observed_freq": 0.001685887728290555
+              },
+              {
+                "bin_low": 0.2,
+                "bin_high": 0.4,
+                "count": 434,
+                "positives": 250,
+                "mean_pred_prob": 0.2862721244530563,
+                "observed_freq": 0.576036866359447
+              },
+              {
+                "bin_low": 0.4,
+                "bin_high": 0.6000000000000001,
+                "count": 253,
+                "positives": 164,
+                "mean_pred_prob": 0.4899950894850241,
+                "observed_freq": 0.6482213438735178
+              },
+              {
+                "bin_low": 0.6000000000000001,
+                "bin_high": 0.8,
+                "count": 250,
+                "positives": 159,
+                "mean_pred_prob": 0.7136151419275664,
+                "observed_freq": 0.636
+              },
+              {
+                "bin_low": 0.8,
+                "bin_high": 1.0,
+                "count": 2259,
+                "positives": 2041,
+                "mean_pred_prob": 0.9688039565419421,
+                "observed_freq": 0.9034971226206286
+              }
+            ]
+          },
+          "bootstrap_cis": {
+            "tss_ci": {
+              "point": 0.9476011089337718,
+              "ci_low": 0.8853279074213345,
+              "ci_high": 0.9818026575925147,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "hss_ci": {
+              "point": 0.4890985690341483,
+              "ci_low": 0.3001081420743771,
+              "ci_high": 0.6513845033992769,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pod_ci": {
+              "point": 0.9671451355661882,
+              "ci_low": 0.9079925650557621,
+              "ci_high": 0.9980573093734822,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pofd_ci": {
+              "point": 0.01954402663241636,
+              "ci_low": 0.014464582551343235,
+              "ci_high": 0.027003082487864042,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "tss_diff_vs_persistence_ci": {
+              "point": 0.21461201855882928,
+              "ci_low": 0.14857935396265187,
+              "ci_high": 0.2999059206209971,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "bss_ci": {
+              "point": 0.6942023752107798,
+              "ci_low": 0.5536078492264733,
+              "ci_high": 0.7924042207701048,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            }
+          }
+        }
+      },
+      "quiet_now_only": {
+        "persistence_rule": {
+          "metrics": {
+            "total": 309727,
+            "positives": 835,
+            "negatives": 308892,
+            "predicted_positives": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 835,
+            "tn": 308892,
+            "pod": 0.0,
+            "pofd": 0.0,
+            "far_ratio": 0.0,
+            "precision": null,
+            "f1": 0.0,
+            "csi": 0.0,
+            "tss": 0.0,
+            "hss": 0.0,
+            "observed_rate": 0.002695922538235285,
+            "predicted_rate": 0.0,
+            "brier": null,
+            "brier_climatology": null,
+            "bss": null
+          },
+          "bootstrap_cis": {
+            "tss_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "hss_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pod_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pofd_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "tss_diff_vs_persistence_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            }
+          }
+        },
+        "climatology": {
+          "metrics": {
+            "total": 309727,
+            "positives": 835,
+            "negatives": 308892,
+            "predicted_positives": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 835,
+            "tn": 308892,
+            "pod": 0.0,
+            "pofd": 0.0,
+            "far_ratio": 0.0,
+            "precision": null,
+            "f1": 0.0,
+            "csi": 0.0,
+            "tss": 0.0,
+            "hss": 0.0,
+            "observed_rate": 0.002695922538235285,
+            "predicted_rate": 0.0,
+            "brier": 0.0027204289985624,
+            "brier_climatology": 0.0027204289985623994,
+            "bss": -2.220446049250313e-16,
+            "reliability_bins": [
+              {
+                "bin_low": 0.0,
+                "bin_high": 0.2,
+                "count": 309727,
+                "positives": 835,
+                "mean_pred_prob": 0.008332806310256834,
+                "observed_freq": 0.002695922538235285
+              },
+              {
+                "bin_low": 0.2,
+                "bin_high": 0.4,
+                "count": 0,
+                "positives": 0,
+                "mean_pred_prob": null,
+                "observed_freq": null
+              },
+              {
+                "bin_low": 0.4,
+                "bin_high": 0.6000000000000001,
+                "count": 0,
+                "positives": 0,
+                "mean_pred_prob": null,
+                "observed_freq": null
+              },
+              {
+                "bin_low": 0.6000000000000001,
+                "bin_high": 0.8,
+                "count": 0,
+                "positives": 0,
+                "mean_pred_prob": null,
+                "observed_freq": null
+              },
+              {
+                "bin_low": 0.8,
+                "bin_high": 1.0,
+                "count": 0,
+                "positives": 0,
+                "mean_pred_prob": null,
+                "observed_freq": null
+              }
+            ]
+          },
+          "bootstrap_cis": {
+            "tss_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "hss_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pod_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pofd_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "tss_diff_vs_persistence_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "bss_ci": {
+              "point": -2.220446049250313e-16,
+              "ci_low": -2.220446049250313e-16,
+              "ci_high": 2.220446049250313e-16,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            }
+          }
+        },
+        "logreg_balanced": {
+          "metrics": {
+            "total": 309727,
+            "positives": 835,
+            "negatives": 308892,
+            "predicted_positives": 6609,
+            "tp": 719,
+            "fp": 5890,
+            "fn": 116,
+            "tn": 303002,
+            "pod": 0.8610778443113772,
+            "pofd": 0.019068153270398715,
+            "far_ratio": 0.8912089574822212,
+            "precision": 0.10879104251777878,
+            "f1": 0.19317571198280495,
+            "csi": 0.10691449814126394,
+            "tss": 0.8420096910409786,
+            "hss": 0.18929483629373436,
+            "observed_rate": 0.002695922538235285,
+            "predicted_rate": 0.021338146173888618,
+            "brier": 0.002513434129913,
+            "brier_climatology": 0.0027204289985623994,
+            "bss": 0.07608905388039344,
+            "reliability_bins": [
+              {
+                "bin_low": 0.0,
+                "bin_high": 0.2,
+                "count": 308367,
+                "positives": 366,
+                "mean_pred_prob": 0.0011739088926342835,
+                "observed_freq": 0.0011868974306589227
+              },
+              {
+                "bin_low": 0.2,
+                "bin_high": 0.4,
+                "count": 457,
+                "positives": 121,
+                "mean_pred_prob": 0.2827841755099663,
+                "observed_freq": 0.2647702407002188
+              },
+              {
+                "bin_low": 0.4,
+                "bin_high": 0.6000000000000001,
+                "count": 261,
+                "positives": 82,
+                "mean_pred_prob": 0.49324309534555794,
+                "observed_freq": 0.31417624521072796
+              },
+              {
+                "bin_low": 0.6000000000000001,
+                "bin_high": 0.8,
+                "count": 165,
+                "positives": 43,
+                "mean_pred_prob": 0.703570962133871,
+                "observed_freq": 0.2606060606060606
+              },
+              {
+                "bin_low": 0.8,
+                "bin_high": 1.0,
+                "count": 477,
+                "positives": 223,
+                "mean_pred_prob": 0.9494576724570503,
+                "observed_freq": 0.46750524109014674
+              }
+            ]
+          },
+          "bootstrap_cis": {
+            "tss_ci": {
+              "point": 0.8420096910409786,
+              "ci_low": 0.6040818076271924,
+              "ci_high": 0.96047897484542,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "hss_ci": {
+              "point": 0.18929483629373436,
+              "ci_low": 0.11703759536485696,
+              "ci_high": 0.2687179666558864,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pod_ci": {
+              "point": 0.8610778443113772,
+              "ci_low": 0.62,
+              "ci_high": 0.9789473684210527,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pofd_ci": {
+              "point": 0.019068153270398715,
+              "ci_low": 0.01526164739961913,
+              "ci_high": 0.02364034390401996,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "tss_diff_vs_persistence_ci": {
+              "point": 0.8420096910409786,
+              "ci_low": 0.6040818076271924,
+              "ci_high": 0.96047897484542,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "bss_ci": {
+              "point": 0.07608905388039344,
+              "ci_low": -0.16238538985673445,
+              "ci_high": 0.2883927248715451,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            }
+          }
+        },
+        "hgb_classifier": {
+          "metrics": {
+            "total": 309727,
+            "positives": 835,
+            "negatives": 308892,
+            "predicted_positives": 6595,
+            "tp": 732,
+            "fp": 5863,
+            "fn": 103,
+            "tn": 303029,
+            "pod": 0.8766467065868263,
+            "pofd": 0.018980744078836615,
+            "far_ratio": 0.8890068233510235,
+            "precision": 0.1109931766489765,
+            "f1": 0.19703903095558548,
+            "csi": 0.10928635413556285,
+            "tss": 0.8576659625079897,
+            "hss": 0.1931776619608387,
+            "observed_rate": 0.002695922538235285,
+            "predicted_rate": 0.021292945077439163,
+            "brier": 0.0021241925703044447,
+            "brier_climatology": 0.0027204289985623994,
+            "bss": 0.2191700017067285,
+            "reliability_bins": [
+              {
+                "bin_low": 0.0,
+                "bin_high": 0.2,
+                "count": 308781,
+                "positives": 384,
+                "mean_pred_prob": 0.000274698702607915,
+                "observed_freq": 0.0012435998328912724
+              },
+              {
+                "bin_low": 0.2,
+                "bin_high": 0.4,
+                "count": 255,
+                "positives": 89,
+                "mean_pred_prob": 0.2888887111676904,
+                "observed_freq": 0.34901960784313724
+              },
+              {
+                "bin_low": 0.4,
+                "bin_high": 0.6000000000000001,
+                "count": 143,
+                "positives": 57,
+                "mean_pred_prob": 0.4998188005855048,
+                "observed_freq": 0.3986013986013986
+              },
+              {
+                "bin_low": 0.6000000000000001,
+                "bin_high": 0.8,
+                "count": 157,
+                "positives": 84,
+                "mean_pred_prob": 0.7063429070725677,
+                "observed_freq": 0.535031847133758
+              },
+              {
+                "bin_low": 0.8,
+                "bin_high": 1.0,
+                "count": 391,
+                "positives": 221,
+                "mean_pred_prob": 0.9299472572753767,
+                "observed_freq": 0.5652173913043478
+              }
+            ]
+          },
+          "bootstrap_cis": {
+            "tss_ci": {
+              "point": 0.8576659625079897,
+              "ci_low": 0.6198821553190408,
+              "ci_high": 0.975917057965967,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "hss_ci": {
+              "point": 0.1931776619608387,
+              "ci_low": 0.11710529612513758,
+              "ci_high": 0.2956202732603622,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pod_ci": {
+              "point": 0.8766467065868263,
+              "ci_low": 0.6383333333333333,
+              "ci_high": 0.991578947368421,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pofd_ci": {
+              "point": 0.018980744078836615,
+              "ci_low": 0.014088190328031543,
+              "ci_high": 0.026288111340760943,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "tss_diff_vs_persistence_ci": {
+              "point": 0.8576659625079897,
+              "ci_low": 0.6198821553190408,
+              "ci_high": 0.975917057965967,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "bss_ci": {
+              "point": 0.2191700017067285,
+              "ci_low": -0.06361682757156406,
+              "ci_high": 0.42255820684694556,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            }
+          }
+        }
+      }
+    }
+  },
+  "parquet_test_evaluation": {
+    "episodes": 20,
+    "total_windows": 337659,
+    "positive_windows": 8248,
+    "persistence_positive_windows": 6533,
+    "pure_onset_windows_from_quiet": 2203,
+    "slices": {
+      "all_windows": {
+        "persistence_rule": {
+          "metrics": {
+            "total": 337659,
+            "positives": 8248,
+            "negatives": 329411,
+            "predicted_positives": 6533,
+            "tp": 6045,
+            "fp": 488,
+            "fn": 2203,
+            "tn": 328923,
+            "pod": 0.7329049466537343,
+            "pofd": 0.0014814320104671673,
+            "far_ratio": 0.07469768865758457,
+            "precision": 0.9253023113424155,
+            "f1": 0.8179419525065963,
+            "csi": 0.6919642857142857,
+            "tss": 0.7314235146432672,
+            "hss": 0.8139240499089055,
+            "observed_rate": 0.024427010682374822,
+            "predicted_rate": 0.01934792201599839,
+            "brier": null,
+            "brier_climatology": null,
+            "bss": null
+          },
+          "bootstrap_cis": {
+            "tss_ci": {
+              "point": 0.7314235146432672,
+              "ci_low": 0.6033201260095872,
+              "ci_high": 0.7830968449856095,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "hss_ci": {
+              "point": 0.8139240499089055,
+              "ci_low": 0.7188748369576606,
+              "ci_high": 0.8498942847473226,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pod_ci": {
+              "point": 0.7329049466537343,
+              "ci_low": 0.6045633617859488,
+              "ci_high": 0.7845601436265709,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pofd_ci": {
+              "point": 0.0014814320104671673,
+              "ci_low": 0.0012434635566061253,
+              "ci_high": 0.0017417024683285156,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "tss_diff_vs_persistence_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            }
+          }
+        },
+        "climatology": {
+          "metrics": {
+            "total": 337659,
+            "positives": 8248,
+            "negatives": 329411,
+            "predicted_positives": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 8248,
+            "tn": 329411,
+            "pod": 0.0,
+            "pofd": 0.0,
+            "far_ratio": 0.0,
+            "precision": null,
+            "f1": 0.0,
+            "csi": 0.0,
+            "tss": 0.0,
+            "hss": 0.0,
+            "observed_rate": 0.024427010682374822,
+            "predicted_rate": 0.0,
+            "brier": 0.02408935524586947,
+            "brier_climatology": 0.024089355245869474,
+            "bss": 1.1102230246251565e-16,
+            "reliability_bins": [
+              {
+                "bin_low": 0.0,
+                "bin_high": 0.2,
+                "count": 337659,
+                "positives": 8248,
+                "mean_pred_prob": 0.008332806310256836,
+                "observed_freq": 0.024427010682374822
+              },
+              {
+                "bin_low": 0.2,
+                "bin_high": 0.4,
+                "count": 0,
+                "positives": 0,
+                "mean_pred_prob": null,
+                "observed_freq": null
+              },
+              {
+                "bin_low": 0.4,
+                "bin_high": 0.6000000000000001,
+                "count": 0,
+                "positives": 0,
+                "mean_pred_prob": null,
+                "observed_freq": null
+              },
+              {
+                "bin_low": 0.6000000000000001,
+                "bin_high": 0.8,
+                "count": 0,
+                "positives": 0,
+                "mean_pred_prob": null,
+                "observed_freq": null
+              },
+              {
+                "bin_low": 0.8,
+                "bin_high": 1.0,
+                "count": 0,
+                "positives": 0,
+                "mean_pred_prob": null,
+                "observed_freq": null
+              }
+            ]
+          },
+          "bootstrap_cis": {
+            "tss_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "hss_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pod_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pofd_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "tss_diff_vs_persistence_ci": {
+              "point": -0.7314235146432672,
+              "ci_low": -0.7830968449856095,
+              "ci_high": -0.6033201260095872,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "bss_ci": {
+              "point": 0.0,
+              "ci_low": -2.220446049250313e-16,
+              "ci_high": 1.1102230246251565e-16,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            }
+          }
+        },
+        "logreg_balanced": {
+          "metrics": {
+            "total": 337659,
+            "positives": 8248,
+            "negatives": 329411,
+            "predicted_positives": 19485,
+            "tp": 7880,
+            "fp": 11605,
+            "fn": 368,
+            "tn": 317806,
+            "pod": 0.9553831231813773,
+            "pofd": 0.035229546068589086,
+            "far_ratio": 0.5955863484731845,
+            "precision": 0.4044136515268155,
+            "f1": 0.5682760610103487,
+            "csi": 0.39691734246713345,
+            "tss": 0.9201535771127882,
+            "hss": 0.5529306409205812,
+            "observed_rate": 0.024427010682374822,
+            "predicted_rate": 0.05770614732614857,
+            "brier": 0.010679756735805838,
+            "brier_climatology": 0.024089355245869474,
+            "bss": 0.5566607480024994,
+            "reliability_bins": [
+              {
+                "bin_low": 0.0,
+                "bin_high": 0.2,
+                "count": 325934,
+                "positives": 843,
+                "mean_pred_prob": 0.0017405411815604043,
+                "observed_freq": 0.002586413200218449
+              },
+              {
+                "bin_low": 0.2,
+                "bin_high": 0.4,
+                "count": 1231,
+                "positives": 245,
+                "mean_pred_prob": 0.2867665566299379,
+                "observed_freq": 0.1990251827782291
+              },
+              {
+                "bin_low": 0.4,
+                "bin_high": 0.6000000000000001,
+                "count": 862,
+                "positives": 264,
+                "mean_pred_prob": 0.4973098854490175,
+                "observed_freq": 0.3062645011600928
+              },
+              {
+                "bin_low": 0.6000000000000001,
+                "bin_high": 0.8,
+                "count": 863,
+                "positives": 342,
+                "mean_pred_prob": 0.6998477848650255,
+                "observed_freq": 0.3962920046349942
+              },
+              {
+                "bin_low": 0.8,
+                "bin_high": 1.0,
+                "count": 8769,
+                "positives": 6554,
+                "mean_pred_prob": 0.9856866069067913,
+                "observed_freq": 0.7474056334815828
+              }
+            ]
+          },
+          "bootstrap_cis": {
+            "tss_ci": {
+              "point": 0.9201535771127882,
+              "ci_low": 0.8479149630609386,
+              "ci_high": 0.9604485513316088,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "hss_ci": {
+              "point": 0.5529306409205812,
+              "ci_low": 0.4886611957164982,
+              "ci_high": 0.5925441983145336,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pod_ci": {
+              "point": 0.9553831231813773,
+              "ci_low": 0.8763952724885096,
+              "ci_high": 0.9952872531418312,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pofd_ci": {
+              "point": 0.035229546068589086,
+              "ci_low": 0.029512589624121864,
+              "ci_high": 0.041015398334951964,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "tss_diff_vs_persistence_ci": {
+              "point": 0.18873006246952106,
+              "ci_low": 0.16381033268842038,
+              "ci_high": 0.2412888767938397,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "bss_ci": {
+              "point": 0.5566607480024994,
+              "ci_low": 0.4191751352849973,
+              "ci_high": 0.6778343578577266,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            }
+          }
+        },
+        "hgb_classifier": {
+          "metrics": {
+            "total": 337659,
+            "positives": 8248,
+            "negatives": 329411,
+            "predicted_positives": 18160,
+            "tp": 7624,
+            "fp": 10536,
+            "fn": 624,
+            "tn": 318875,
+            "pod": 0.9243452958292919,
+            "pofd": 0.031984359963692775,
+            "far_ratio": 0.5801762114537445,
+            "precision": 0.4198237885462555,
+            "f1": 0.577400787640109,
+            "csi": 0.4058773424190801,
+            "tss": 0.8923609358655992,
+            "hss": 0.5627098209286114,
+            "observed_rate": 0.024427010682374822,
+            "predicted_rate": 0.05378207007661576,
+            "brier": 0.008723494291662354,
+            "brier_climatology": 0.024089355245869474,
+            "bss": 0.6378693326315512,
+            "reliability_bins": [
+              {
+                "bin_low": 0.0,
+                "bin_high": 0.2,
+                "count": 330715,
+                "positives": 2225,
+                "mean_pred_prob": 0.000553970526795245,
+                "observed_freq": 0.006727847240070756
+              },
+              {
+                "bin_low": 0.2,
+                "bin_high": 0.4,
+                "count": 896,
+                "positives": 604,
+                "mean_pred_prob": 0.3016518046522731,
+                "observed_freq": 0.6741071428571429
+              },
+              {
+                "bin_low": 0.4,
+                "bin_high": 0.6000000000000001,
+                "count": 525,
+                "positives": 348,
+                "mean_pred_prob": 0.49657472731798247,
+                "observed_freq": 0.6628571428571428
+              },
+              {
+                "bin_low": 0.6000000000000001,
+                "bin_high": 0.8,
+                "count": 592,
+                "positives": 478,
+                "mean_pred_prob": 0.6956337224027035,
+                "observed_freq": 0.8074324324324325
+              },
+              {
+                "bin_low": 0.8,
+                "bin_high": 1.0,
+                "count": 4931,
+                "positives": 4593,
+                "mean_pred_prob": 0.9749629070061806,
+                "observed_freq": 0.9314540661123505
+              }
+            ]
+          },
+          "bootstrap_cis": {
+            "tss_ci": {
+              "point": 0.8923609358655992,
+              "ci_low": 0.8222550465536066,
+              "ci_high": 0.9526730888378917,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "hss_ci": {
+              "point": 0.5627098209286114,
+              "ci_low": 0.48347309174878195,
+              "ci_high": 0.6401205264554883,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pod_ci": {
+              "point": 0.9243452958292919,
+              "ci_low": 0.8583860759493671,
+              "ci_high": 0.980475763016158,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pofd_ci": {
+              "point": 0.031984359963692775,
+              "ci_low": 0.026344060063249887,
+              "ci_high": 0.040531007893360574,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "tss_diff_vs_persistence_ci": {
+              "point": 0.160937421222332,
+              "ci_low": 0.06872330600973653,
+              "ci_high": 0.29212130948773707,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "bss_ci": {
+              "point": 0.6378693326315512,
+              "ci_low": 0.5026439064626327,
+              "ci_high": 0.7529996629833625,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            }
+          }
+        }
+      },
+      "quiet_now_only": {
+        "persistence_rule": {
+          "metrics": {
+            "total": 331126,
+            "positives": 2203,
+            "negatives": 328923,
+            "predicted_positives": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 2203,
+            "tn": 328923,
+            "pod": 0.0,
+            "pofd": 0.0,
+            "far_ratio": 0.0,
+            "precision": null,
+            "f1": 0.0,
+            "csi": 0.0,
+            "tss": 0.0,
+            "hss": 0.0,
+            "observed_rate": 0.006653056540410599,
+            "predicted_rate": 0.0,
+            "brier": null,
+            "brier_climatology": null,
+            "bss": null
+          },
+          "bootstrap_cis": {
+            "tss_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "hss_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pod_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pofd_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "tss_diff_vs_persistence_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            }
+          }
+        },
+        "climatology": {
+          "metrics": {
+            "total": 331126,
+            "positives": 2203,
+            "negatives": 328923,
+            "predicted_positives": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 2203,
+            "tn": 328923,
+            "pod": 0.0,
+            "pofd": 0.0,
+            "far_ratio": 0.0,
+            "precision": null,
+            "f1": 0.0,
+            "csi": 0.0,
+            "tss": 0.0,
+            "hss": 0.0,
+            "observed_rate": 0.006653056540410599,
+            "predicted_rate": 0.0,
+            "brier": 0.006611614938369998,
+            "brier_climatology": 0.006611614938369998,
+            "bss": 0.0,
+            "reliability_bins": [
+              {
+                "bin_low": 0.0,
+                "bin_high": 0.2,
+                "count": 331126,
+                "positives": 2203,
+                "mean_pred_prob": 0.008332806310256836,
+                "observed_freq": 0.006653056540410599
+              },
+              {
+                "bin_low": 0.2,
+                "bin_high": 0.4,
+                "count": 0,
+                "positives": 0,
+                "mean_pred_prob": null,
+                "observed_freq": null
+              },
+              {
+                "bin_low": 0.4,
+                "bin_high": 0.6000000000000001,
+                "count": 0,
+                "positives": 0,
+                "mean_pred_prob": null,
+                "observed_freq": null
+              },
+              {
+                "bin_low": 0.6000000000000001,
+                "bin_high": 0.8,
+                "count": 0,
+                "positives": 0,
+                "mean_pred_prob": null,
+                "observed_freq": null
+              },
+              {
+                "bin_low": 0.8,
+                "bin_high": 1.0,
+                "count": 0,
+                "positives": 0,
+                "mean_pred_prob": null,
+                "observed_freq": null
+              }
+            ]
+          },
+          "bootstrap_cis": {
+            "tss_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "hss_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pod_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pofd_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "tss_diff_vs_persistence_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "bss_ci": {
+              "point": 0.0,
+              "ci_low": -2.220446049250313e-16,
+              "ci_high": 2.220446049250313e-16,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            }
+          }
+        },
+        "logreg_balanced": {
+          "metrics": {
+            "total": 331126,
+            "positives": 2203,
+            "negatives": 328923,
+            "predicted_positives": 12987,
+            "tp": 1851,
+            "fp": 11136,
+            "fn": 352,
+            "tn": 317787,
+            "pod": 0.8402178847026782,
+            "pofd": 0.03385594804863144,
+            "far_ratio": 0.8574728574728575,
+            "precision": 0.14252714252714252,
+            "f1": 0.2437129690585912,
+            "csi": 0.13876602443961317,
+            "tss": 0.8063619366540468,
+            "hss": 0.23501019063287198,
+            "observed_rate": 0.006653056540410599,
+            "predicted_rate": 0.03922071960522581,
+            "brier": 0.009438378869916783,
+            "brier_climatology": 0.006611614938369998,
+            "bss": -0.42754515468556376,
+            "reliability_bins": [
+              {
+                "bin_low": 0.0,
+                "bin_high": 0.2,
+                "count": 325810,
+                "positives": 755,
+                "mean_pred_prob": 0.0017127333294649648,
+                "observed_freq": 0.002317301494736196
+              },
+              {
+                "bin_low": 0.2,
+                "bin_high": 0.4,
+                "count": 1173,
+                "positives": 215,
+                "mean_pred_prob": 0.28660767315089286,
+                "observed_freq": 0.18329070758738278
+              },
+              {
+                "bin_low": 0.4,
+                "bin_high": 0.6000000000000001,
+                "count": 789,
+                "positives": 219,
+                "mean_pred_prob": 0.49570857375707356,
+                "observed_freq": 0.27756653992395436
+              },
+              {
+                "bin_low": 0.6000000000000001,
+                "bin_high": 0.8,
+                "count": 709,
+                "positives": 239,
+                "mean_pred_prob": 0.6972600563197372,
+                "observed_freq": 0.33709449929478136
+              },
+              {
+                "bin_low": 0.8,
+                "bin_high": 1.0,
+                "count": 2645,
+                "positives": 775,
+                "mean_pred_prob": 0.968239064034753,
+                "observed_freq": 0.29300567107750475
+              }
+            ]
+          },
+          "bootstrap_cis": {
+            "tss_ci": {
+              "point": 0.8063619366540468,
+              "ci_low": 0.6612882769508985,
+              "ci_high": 0.9447006870790667,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "hss_ci": {
+              "point": 0.23501019063287198,
+              "ci_low": 0.2190767652890057,
+              "ci_high": 0.2555700085191336,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pod_ci": {
+              "point": 0.8402178847026782,
+              "ci_low": 0.688667496886675,
+              "ci_high": 0.978125,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pofd_ci": {
+              "point": 0.03385594804863144,
+              "ci_low": 0.028306561755925403,
+              "ci_high": 0.03947408671818121,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "tss_diff_vs_persistence_ci": {
+              "point": 0.8063619366540468,
+              "ci_low": 0.6612882769508985,
+              "ci_high": 0.9447006870790667,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "bss_ci": {
+              "point": -0.42754515468556376,
+              "ci_low": -1.3175391931310703,
+              "ci_high": 0.13948688553727118,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            }
+          }
+        },
+        "hgb_classifier": {
+          "metrics": {
+            "total": 331126,
+            "positives": 2203,
+            "negatives": 328923,
+            "predicted_positives": 11970,
+            "tp": 1801,
+            "fp": 10169,
+            "fn": 402,
+            "tn": 318754,
+            "pod": 0.8175215615070358,
+            "pofd": 0.030916050261003334,
+            "far_ratio": 0.8495405179615706,
+            "precision": 0.1504594820384294,
+            "f1": 0.25414520567275806,
+            "csi": 0.14557064338829614,
+            "tss": 0.7866055112460325,
+            "hss": 0.24566813059317794,
+            "observed_rate": 0.006653056540410599,
+            "predicted_rate": 0.03614938120232177,
+            "brier": 0.00557272188423835,
+            "brier_climatology": 0.006611614938369998,
+            "bss": 0.1571315123181951,
+            "reliability_bins": [
+              {
+                "bin_low": 0.0,
+                "bin_high": 0.2,
+                "count": 329628,
+                "positives": 1444,
+                "mean_pred_prob": 0.00042583365544200495,
+                "observed_freq": 0.004380695814675937
+              },
+              {
+                "bin_low": 0.2,
+                "bin_high": 0.4,
+                "count": 406,
+                "positives": 170,
+                "mean_pred_prob": 0.2981968522760235,
+                "observed_freq": 0.4187192118226601
+              },
+              {
+                "bin_low": 0.4,
+                "bin_high": 0.6000000000000001,
+                "count": 323,
+                "positives": 164,
+                "mean_pred_prob": 0.4929471375192433,
+                "observed_freq": 0.5077399380804953
+              },
+              {
+                "bin_low": 0.6000000000000001,
+                "bin_high": 0.8,
+                "count": 236,
+                "positives": 141,
+                "mean_pred_prob": 0.6947834548666442,
+                "observed_freq": 0.597457627118644
+              },
+              {
+                "bin_low": 0.8,
+                "bin_high": 1.0,
+                "count": 533,
+                "positives": 284,
+                "mean_pred_prob": 0.9220367207551414,
+                "observed_freq": 0.5328330206378987
+              }
+            ]
+          },
+          "bootstrap_cis": {
+            "tss_ci": {
+              "point": 0.7866055112460325,
+              "ci_low": 0.6681618492689593,
+              "ci_high": 0.9074963325761878,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "hss_ci": {
+              "point": 0.24566813059317794,
+              "ci_low": 0.18463246456267304,
+              "ci_high": 0.29249224226386594,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pod_ci": {
+              "point": 0.8175215615070358,
+              "ci_low": 0.7070175438596491,
+              "ci_high": 0.934375,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pofd_ci": {
+              "point": 0.030916050261003334,
+              "ci_low": 0.025363501214692337,
+              "ci_high": 0.03928597534233225,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "tss_diff_vs_persistence_ci": {
+              "point": 0.7866055112460325,
+              "ci_low": 0.6681618492689593,
+              "ci_high": 0.9074963325761878,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "bss_ci": {
+              "point": 0.1571315123181951,
+              "ci_low": 0.06600791290158592,
+              "ci_high": 0.27480698987769303,
+              "n_days": 4,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            }
+          }
+        }
+      }
+    }
+  },
+  "paired_fits_test_evaluation": {
+    "episodes": 0,
+    "total_windows": 84221,
+    "positive_windows": 0,
+    "persistence_positive_windows": 0,
+    "pure_onset_windows_from_quiet": 0,
+    "slices": {
+      "all_windows": {
+        "persistence_rule": {
+          "metrics": {
+            "total": 84221,
+            "positives": 0,
+            "negatives": 84221,
+            "predicted_positives": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 84221,
+            "pod": null,
+            "pofd": 0.0,
+            "far_ratio": 0.0,
+            "precision": null,
+            "f1": null,
+            "csi": null,
+            "tss": null,
+            "hss": null,
+            "observed_rate": 0.0,
+            "predicted_rate": 0.0,
+            "brier": null,
+            "brier_climatology": null,
+            "bss": null
+          },
+          "bootstrap_cis": {
+            "tss_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "hss_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "pod_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "pofd_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "tss_diff_vs_persistence_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            }
+          }
+        },
+        "climatology": {
+          "metrics": {
+            "total": 84221,
+            "positives": 0,
+            "negatives": 84221,
+            "predicted_positives": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 84221,
+            "pod": null,
+            "pofd": 0.0,
+            "far_ratio": 0.0,
+            "precision": null,
+            "f1": null,
+            "csi": null,
+            "tss": null,
+            "hss": null,
+            "observed_rate": 0.0,
+            "predicted_rate": 0.0,
+            "brier": 6.943566100425609e-05,
+            "brier_climatology": 6.94356610042561e-05,
+            "bss": 2.220446049250313e-16,
+            "reliability_bins": [
+              {
+                "bin_low": 0.0,
+                "bin_high": 0.2,
+                "count": 84221,
+                "positives": 0,
+                "mean_pred_prob": 0.008332806310256834,
+                "observed_freq": 0.0
+              },
+              {
+                "bin_low": 0.2,
+                "bin_high": 0.4,
+                "count": 0,
+                "positives": 0,
+                "mean_pred_prob": null,
+                "observed_freq": null
+              },
+              {
+                "bin_low": 0.4,
+                "bin_high": 0.6000000000000001,
+                "count": 0,
+                "positives": 0,
+                "mean_pred_prob": null,
+                "observed_freq": null
+              },
+              {
+                "bin_low": 0.6000000000000001,
+                "bin_high": 0.8,
+                "count": 0,
+                "positives": 0,
+                "mean_pred_prob": null,
+                "observed_freq": null
+              },
+              {
+                "bin_low": 0.8,
+                "bin_high": 1.0,
+                "count": 0,
+                "positives": 0,
+                "mean_pred_prob": null,
+                "observed_freq": null
+              }
+            ]
+          },
+          "bootstrap_cis": {
+            "tss_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "hss_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "pod_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "pofd_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "tss_diff_vs_persistence_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "bss_ci": {
+              "point": 4.440892098500626e-16,
+              "ci_low": 2.220446049250313e-16,
+              "ci_high": 4.440892098500626e-16,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            }
+          }
+        },
+        "logreg_balanced": {
+          "metrics": {
+            "total": 84221,
+            "positives": 0,
+            "negatives": 84221,
+            "predicted_positives": 2335,
+            "tp": 0,
+            "fp": 2335,
+            "fn": 0,
+            "tn": 81886,
+            "pod": null,
+            "pofd": 0.027724676743330047,
+            "far_ratio": 1.0,
+            "precision": 0.0,
+            "f1": 0.0,
+            "csi": 0.0,
+            "tss": null,
+            "hss": 0.0,
+            "observed_rate": 0.0,
+            "predicted_rate": 0.027724676743330047,
+            "brier": 0.004782623605865227,
+            "brier_climatology": 6.94356610042561e-05,
+            "bss": -67.87849178208403,
+            "reliability_bins": [
+              {
+                "bin_low": 0.0,
+                "bin_high": 0.2,
+                "count": 83112,
+                "positives": 0,
+                "mean_pred_prob": 0.0011127367747443614,
+                "observed_freq": 0.0
+              },
+              {
+                "bin_low": 0.2,
+                "bin_high": 0.4,
+                "count": 365,
+                "positives": 0,
+                "mean_pred_prob": 0.2922347356244762,
+                "observed_freq": 0.0
+              },
+              {
+                "bin_low": 0.4,
+                "bin_high": 0.6000000000000001,
+                "count": 277,
+                "positives": 0,
+                "mean_pred_prob": 0.49607254700118875,
+                "observed_freq": 0.0
+              },
+              {
+                "bin_low": 0.6000000000000001,
+                "bin_high": 0.8,
+                "count": 242,
+                "positives": 0,
+                "mean_pred_prob": 0.6985120470490034,
+                "observed_freq": 0.0
+              },
+              {
+                "bin_low": 0.8,
+                "bin_high": 1.0,
+                "count": 225,
+                "positives": 0,
+                "mean_pred_prob": 0.8774982499488192,
+                "observed_freq": 0.0
+              }
+            ]
+          },
+          "bootstrap_cis": {
+            "tss_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "hss_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pod_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "pofd_ci": {
+              "point": 0.027724676743330047,
+              "ci_low": 0.015870773288122822,
+              "ci_high": 0.0397815725816109,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "tss_diff_vs_persistence_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "bss_ci": {
+              "point": -67.87849178208403,
+              "ci_low": -126.97571188129704,
+              "ci_high": -9.77624465948722,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            }
+          }
+        },
+        "hgb_classifier": {
+          "metrics": {
+            "total": 84221,
+            "positives": 0,
+            "negatives": 84221,
+            "predicted_positives": 1745,
+            "tp": 0,
+            "fp": 1745,
+            "fn": 0,
+            "tn": 82476,
+            "pod": null,
+            "pofd": 0.02071929803730661,
+            "far_ratio": 1.0,
+            "precision": 0.0,
+            "f1": 0.0,
+            "csi": 0.0,
+            "tss": null,
+            "hss": 0.0,
+            "observed_rate": 0.0,
+            "predicted_rate": 0.02071929803730661,
+            "brier": 0.0007640037237938241,
+            "brier_climatology": 6.94356610042561e-05,
+            "bss": -10.003045304731728,
+            "reliability_bins": [
+              {
+                "bin_low": 0.0,
+                "bin_high": 0.2,
+                "count": 84030,
+                "positives": 0,
+                "mean_pred_prob": 0.00022764319490339968,
+                "observed_freq": 0.0
+              },
+              {
+                "bin_low": 0.2,
+                "bin_high": 0.4,
+                "count": 67,
+                "positives": 0,
+                "mean_pred_prob": 0.27953298877277766,
+                "observed_freq": 0.0
+              },
+              {
+                "bin_low": 0.4,
+                "bin_high": 0.6000000000000001,
+                "count": 52,
+                "positives": 0,
+                "mean_pred_prob": 0.5099757400508416,
+                "observed_freq": 0.0
+              },
+              {
+                "bin_low": 0.6000000000000001,
+                "bin_high": 0.8,
+                "count": 45,
+                "positives": 0,
+                "mean_pred_prob": 0.7174903545496021,
+                "observed_freq": 0.0
+              },
+              {
+                "bin_low": 0.8,
+                "bin_high": 1.0,
+                "count": 27,
+                "positives": 0,
+                "mean_pred_prob": 0.870375675630728,
+                "observed_freq": 0.0
+              }
+            ]
+          },
+          "bootstrap_cis": {
+            "tss_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "hss_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pod_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "pofd_ci": {
+              "point": 0.02071929803730661,
+              "ci_low": 0.020118314851627427,
+              "ci_high": 0.02131016294621833,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "tss_diff_vs_persistence_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "bss_ci": {
+              "point": -10.00304530473173,
+              "ci_low": -20.770331871191626,
+              "ci_high": 0.948625854332742,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            }
+          }
+        }
+      },
+      "quiet_now_only": {
+        "persistence_rule": {
+          "metrics": {
+            "total": 84221,
+            "positives": 0,
+            "negatives": 84221,
+            "predicted_positives": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 84221,
+            "pod": null,
+            "pofd": 0.0,
+            "far_ratio": 0.0,
+            "precision": null,
+            "f1": null,
+            "csi": null,
+            "tss": null,
+            "hss": null,
+            "observed_rate": 0.0,
+            "predicted_rate": 0.0,
+            "brier": null,
+            "brier_climatology": null,
+            "bss": null
+          },
+          "bootstrap_cis": {
+            "tss_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "hss_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "pod_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "pofd_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "tss_diff_vs_persistence_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            }
+          }
+        },
+        "climatology": {
+          "metrics": {
+            "total": 84221,
+            "positives": 0,
+            "negatives": 84221,
+            "predicted_positives": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 84221,
+            "pod": null,
+            "pofd": 0.0,
+            "far_ratio": 0.0,
+            "precision": null,
+            "f1": null,
+            "csi": null,
+            "tss": null,
+            "hss": null,
+            "observed_rate": 0.0,
+            "predicted_rate": 0.0,
+            "brier": 6.943566100425609e-05,
+            "brier_climatology": 6.94356610042561e-05,
+            "bss": 2.220446049250313e-16,
+            "reliability_bins": [
+              {
+                "bin_low": 0.0,
+                "bin_high": 0.2,
+                "count": 84221,
+                "positives": 0,
+                "mean_pred_prob": 0.008332806310256834,
+                "observed_freq": 0.0
+              },
+              {
+                "bin_low": 0.2,
+                "bin_high": 0.4,
+                "count": 0,
+                "positives": 0,
+                "mean_pred_prob": null,
+                "observed_freq": null
+              },
+              {
+                "bin_low": 0.4,
+                "bin_high": 0.6000000000000001,
+                "count": 0,
+                "positives": 0,
+                "mean_pred_prob": null,
+                "observed_freq": null
+              },
+              {
+                "bin_low": 0.6000000000000001,
+                "bin_high": 0.8,
+                "count": 0,
+                "positives": 0,
+                "mean_pred_prob": null,
+                "observed_freq": null
+              },
+              {
+                "bin_low": 0.8,
+                "bin_high": 1.0,
+                "count": 0,
+                "positives": 0,
+                "mean_pred_prob": null,
+                "observed_freq": null
+              }
+            ]
+          },
+          "bootstrap_cis": {
+            "tss_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "hss_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "pod_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "pofd_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "tss_diff_vs_persistence_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "bss_ci": {
+              "point": 4.440892098500626e-16,
+              "ci_low": 2.220446049250313e-16,
+              "ci_high": 4.440892098500626e-16,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            }
+          }
+        },
+        "logreg_balanced": {
+          "metrics": {
+            "total": 84221,
+            "positives": 0,
+            "negatives": 84221,
+            "predicted_positives": 2335,
+            "tp": 0,
+            "fp": 2335,
+            "fn": 0,
+            "tn": 81886,
+            "pod": null,
+            "pofd": 0.027724676743330047,
+            "far_ratio": 1.0,
+            "precision": 0.0,
+            "f1": 0.0,
+            "csi": 0.0,
+            "tss": null,
+            "hss": 0.0,
+            "observed_rate": 0.0,
+            "predicted_rate": 0.027724676743330047,
+            "brier": 0.004782623605865227,
+            "brier_climatology": 6.94356610042561e-05,
+            "bss": -67.87849178208403,
+            "reliability_bins": [
+              {
+                "bin_low": 0.0,
+                "bin_high": 0.2,
+                "count": 83112,
+                "positives": 0,
+                "mean_pred_prob": 0.0011127367747443614,
+                "observed_freq": 0.0
+              },
+              {
+                "bin_low": 0.2,
+                "bin_high": 0.4,
+                "count": 365,
+                "positives": 0,
+                "mean_pred_prob": 0.2922347356244762,
+                "observed_freq": 0.0
+              },
+              {
+                "bin_low": 0.4,
+                "bin_high": 0.6000000000000001,
+                "count": 277,
+                "positives": 0,
+                "mean_pred_prob": 0.49607254700118875,
+                "observed_freq": 0.0
+              },
+              {
+                "bin_low": 0.6000000000000001,
+                "bin_high": 0.8,
+                "count": 242,
+                "positives": 0,
+                "mean_pred_prob": 0.6985120470490034,
+                "observed_freq": 0.0
+              },
+              {
+                "bin_low": 0.8,
+                "bin_high": 1.0,
+                "count": 225,
+                "positives": 0,
+                "mean_pred_prob": 0.8774982499488192,
+                "observed_freq": 0.0
+              }
+            ]
+          },
+          "bootstrap_cis": {
+            "tss_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "hss_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pod_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "pofd_ci": {
+              "point": 0.027724676743330047,
+              "ci_low": 0.015870773288122822,
+              "ci_high": 0.0397815725816109,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "tss_diff_vs_persistence_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "bss_ci": {
+              "point": -67.87849178208403,
+              "ci_low": -126.97571188129704,
+              "ci_high": -9.77624465948722,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            }
+          }
+        },
+        "hgb_classifier": {
+          "metrics": {
+            "total": 84221,
+            "positives": 0,
+            "negatives": 84221,
+            "predicted_positives": 1745,
+            "tp": 0,
+            "fp": 1745,
+            "fn": 0,
+            "tn": 82476,
+            "pod": null,
+            "pofd": 0.02071929803730661,
+            "far_ratio": 1.0,
+            "precision": 0.0,
+            "f1": 0.0,
+            "csi": 0.0,
+            "tss": null,
+            "hss": 0.0,
+            "observed_rate": 0.0,
+            "predicted_rate": 0.02071929803730661,
+            "brier": 0.0007640037237938241,
+            "brier_climatology": 6.94356610042561e-05,
+            "bss": -10.003045304731728,
+            "reliability_bins": [
+              {
+                "bin_low": 0.0,
+                "bin_high": 0.2,
+                "count": 84030,
+                "positives": 0,
+                "mean_pred_prob": 0.00022764319490339968,
+                "observed_freq": 0.0
+              },
+              {
+                "bin_low": 0.2,
+                "bin_high": 0.4,
+                "count": 67,
+                "positives": 0,
+                "mean_pred_prob": 0.27953298877277766,
+                "observed_freq": 0.0
+              },
+              {
+                "bin_low": 0.4,
+                "bin_high": 0.6000000000000001,
+                "count": 52,
+                "positives": 0,
+                "mean_pred_prob": 0.5099757400508416,
+                "observed_freq": 0.0
+              },
+              {
+                "bin_low": 0.6000000000000001,
+                "bin_high": 0.8,
+                "count": 45,
+                "positives": 0,
+                "mean_pred_prob": 0.7174903545496021,
+                "observed_freq": 0.0
+              },
+              {
+                "bin_low": 0.8,
+                "bin_high": 1.0,
+                "count": 27,
+                "positives": 0,
+                "mean_pred_prob": 0.870375675630728,
+                "observed_freq": 0.0
+              }
+            ]
+          },
+          "bootstrap_cis": {
+            "tss_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "hss_ci": {
+              "point": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "pod_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "pofd_ci": {
+              "point": 0.02071929803730661,
+              "ci_low": 0.020118314851627427,
+              "ci_high": 0.02131016294621833,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            },
+            "tss_diff_vs_persistence_ci": {
+              "point": null,
+              "ci_low": null,
+              "ci_high": null,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 0,
+              "seed": 42
+            },
+            "bss_ci": {
+              "point": -10.00304530473173,
+              "ci_low": -20.770331871191626,
+              "ci_high": 0.948625854332742,
+              "n_days": 2,
+              "n_boot": 1000,
+              "valid_replicates": 1000,
+              "seed": 42
+            }
+          }
+        }
+      }
+    }
+  },
+  "gate_b": {
+    "passed": true,
+    "criterion": "Matched day-block bootstrap 95% CI lower bound of (TSS_model - TSS_persistence) > 0 on Parquet Test all_windows (B=1000, seed=42)",
+    "models": {
+      "logreg_balanced": {
+        "tss_point": 0.9201535771127882,
+        "tss_ci_low": 0.8479149630609386,
+        "tss_ci_high": 0.9604485513316088,
+        "persistence_tss_point": 0.7314235146432672,
+        "tss_diff_vs_pers_ci": {
+          "point": 0.18873006246952106,
+          "ci_low": 0.16381033268842038,
+          "ci_high": 0.2412888767938397,
+          "n_days": 4,
+          "n_boot": 1000,
+          "valid_replicates": 1000,
+          "seed": 42
+        },
+        "passed_standalone_ci_gt_pers": true,
+        "passed_paired_diff_ci_gt_0": true,
+        "passed": true
+      },
+      "hgb_classifier": {
+        "tss_point": 0.8923609358655992,
+        "tss_ci_low": 0.8222550465536066,
+        "tss_ci_high": 0.9526730888378917,
+        "persistence_tss_point": 0.7314235146432672,
+        "tss_diff_vs_pers_ci": {
+          "point": 0.160937421222332,
+          "ci_low": 0.06872330600973653,
+          "ci_high": 0.29212130948773707,
+          "n_days": 4,
+          "n_boot": 1000,
+          "valid_replicates": 1000,
+          "seed": 42
+        },
+        "passed_standalone_ci_gt_pers": true,
+        "passed_paired_diff_ci_gt_0": true,
+        "passed": true
+      }
+    }
+  },
+  "limitations": [
+    "Positive event count is small across all splits (val episodes=7, parquet_test episodes=20, paired_fits episodes=0).",
+    "On quiet_now_only (pre-event onset windows where persistence rule predicts 0), positive rate is <1%; single-channel SoLEXS soft X-rays alone rarely show strong minutes-ahead precursors prior to rise.",
+    "Paired FITS test has only 2 days, so day-block bootstrap has only 3 distinct draws and wide/coarse uncertainty."
+  ],
+  "plot_path": "results/experiments/onset_forecast_skill.png"
+}
