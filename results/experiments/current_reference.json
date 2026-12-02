@@ -1,0 +1,569 @@
+{
+  "generated_at_utc": "2026-11-27T12:21:39.680271+00:00",
+  "git_branch_base": "main",
+  "pre_experiment_tag": "demo-freeze-pre-experiment-2026-11-27",
+  "leakage_audit": {
+    "nowcaster_threshold_git_audit": {
+      "origin_commit": "a61045d",
+      "origin_date": "2026-08-30",
+      "refactor_commit": "fa339f3",
+      "refactor_date": "2026-09-03",
+      "notes": "SOLEXS_PARAMETERS (ratio_threshold=3.0, minimum_excess=12.0) and HEL1OS_PARAMETERS (ratio_threshold=4.0, minimum_excess=15.0) were defined on 2026-08-30 when paired FITS days (2026-07-30, 2026-08-01) were the primary repo data. Paired-day nowcaster metrics are therefore labeled NOT INDEPENDENT. The 25-day Parquet (2025-09-01..2025-10-03) arrived later and is date-disjoint/independent of those thresholds."
+    },
+    "parquet_split": {
+      "train": [
+        "2025-09-01",
+        "2025-09-02",
+        "2025-09-03",
+        "2025-09-04",
+        "2025-09-05",
+        "2025-09-06",
+        "2025-09-07",
+        "2025-09-08",
+        "2025-09-09",
+        "2025-09-10",
+        "2025-09-11",
+        "2025-09-12",
+        "2025-09-13",
+        "2025-09-15",
+        "2025-09-16",
+        "2025-09-17",
+        "2025-09-18"
+      ],
+      "val": [
+        "2025-09-19",
+        "2025-09-20",
+        "2025-09-23",
+        "2025-09-25"
+      ],
+      "test": [
+        "2025-09-30",
+        "2025-10-01",
+        "2025-10-02",
+        "2025-10-03"
+      ]
+    },
+    "parquet_test_audit": {
+      "eval_date_range": [
+        "2025-09-30",
+        "2025-10-03"
+      ],
+      "eval_dates": [
+        "2025-09-30",
+        "2025-10-01",
+        "2025-10-02",
+        "2025-10-03"
+      ],
+      "overlap_with_model_train": [],
+      "overlap_with_colab_ridge_train": [],
+      "overlap_with_paired_dev_dates": [],
+      "disjoint_from_model_train": true,
+      "disjoint_from_colab_ridge_train": true,
+      "independent_of_paired_dev_dates": true
+    },
+    "paired_fits_audit": {
+      "eval_date_range": [
+        "2026-07-30",
+        "2026-08-01"
+      ],
+      "eval_dates": [
+        "2026-07-30",
+        "2026-08-01"
+      ],
+      "overlap_with_model_train": [],
+      "overlap_with_colab_ridge_train": [],
+      "overlap_with_paired_dev_dates": [
+        "2026-07-30",
+        "2026-08-01"
+      ],
+      "disjoint_from_model_train": true,
+      "disjoint_from_colab_ridge_train": true,
+      "independent_of_paired_dev_dates": false
+    }
+  },
+  "current_snapshots": {
+    "forecast_backtest": {
+      "evaluation_label": "local sanity backtest (NOT an independent test; Colab training script/data are absent so training overlap cannot be completely ruled out)",
+      "generated_at_utc": "2026-11-27T10:49:56.291888+00:00",
+      "model_path": "models/forecast/ridge_model.pkl",
+      "feature": "solexs_flux (COUNTS)",
+      "units": "counts/s",
+      "window_size_seconds": 600,
+      "horizon_seconds": 120,
+      "flare_active_definition": "max(600s window) >= 120.0 or target >= 120.0 counts/s (>=95th percentile of SoLEXS_dataset.parquet)",
+      "solexs_parquet": {
+        "source": "data/raw/solexs_explorer/SoLEXS_dataset.parquet",
+        "dates_total": 25,
+        "date_range": [
+          "2025-09-01",
+          "2025-10-03"
+        ],
+        "chronological_split": {
+          "early_dates": [
+            "2025-09-01",
+            "2025-09-02",
+            "2025-09-03",
+            "2025-09-04",
+            "2025-09-05",
+            "2025-09-06",
+            "2025-09-07",
+            "2025-09-08",
+            "2025-09-09",
+            "2025-09-10",
+            "2025-09-11",
+            "2025-09-12",
+            "2025-09-13",
+            "2025-09-15",
+            "2025-09-16",
+            "2025-09-17",
+            "2025-09-18",
+            "2025-09-19",
+            "2025-09-20",
+            "2025-09-23"
+          ],
+          "late_dates": [
+            "2025-09-25",
+            "2025-09-30",
+            "2025-10-01",
+            "2025-10-02",
+            "2025-10-03"
+          ]
+        },
+        "all_dates": {
+          "overall": {
+            "persistence": {
+              "count": 1962294,
+              "mae": 7.8437858954876285,
+              "rmse": 20.556579854231465,
+              "r2": 0.9002656955350498
+            },
+            "ridge": {
+              "count": 1962294,
+              "mae": 6.616058193621843,
+              "rmse": 19.519303088840605,
+              "r2": 0.9100768608478085
+            }
+          },
+          "quiet_windows": {
+            "persistence": {
+              "count": 1780942,
+              "mae": 5.77209925982991,
+              "rmse": 8.001459417501126,
+              "r2": 0.7888413491529076
+            },
+            "ridge": {
+              "count": 1780942,
+              "mae": 4.664985850769203,
+              "rmse": 6.73511116002885,
+              "r2": 0.8503902143735096
+            }
+          },
+          "flare_active_windows": {
+            "persistence": {
+              "count": 181352,
+              "mae": 28.18849530195421,
+              "rmse": 62.79856280946847,
+              "r2": 0.8280762447155373
+            },
+            "ridge": {
+              "count": 181352,
+              "mae": 25.776291774859814,
+              "rmse": 60.63928926246123,
+              "r2": 0.8396958800795291
+            }
+          }
+        },
+        "early_chronological_slice": {
+          "overall": {
+            "persistence": {
+              "count": 1540405,
+              "mae": 6.608821056799997,
+              "rmse": 14.611125799450871,
+              "r2": 0.8773569783224617
+            },
+            "ridge": {
+              "count": 1540405,
+              "mae": 5.468875044702732,
+              "rmse": 13.648725448472268,
+              "r2": 0.8929812983687564
+            }
+          },
+          "quiet_windows": {
+            "persistence": {
+              "count": 1438781,
+              "mae": 5.35757283422564,
+              "rmse": 7.447873434746104,
+              "r2": 0.7768751195448977
+            },
+            "ridge": {
+              "count": 1438781,
+              "mae": 4.287359766951011,
+              "rmse": 6.199837928256385,
+              "r2": 0.8453876795079804
+            }
+          },
+          "flare_active_windows": {
+            "persistence": {
+              "count": 101624,
+              "mae": 24.3238506651972,
+              "rmse": 49.50385551664785,
+              "r2": 0.7438126742249719
+            },
+            "ridge": {
+              "count": 101624,
+              "mae": 22.19663357456673,
+              "rmse": 47.744393608911096,
+              "r2": 0.7616998284330636
+            }
+          }
+        },
+        "late_chronological_slice": {
+          "overall": {
+            "persistence": {
+              "count": 421889,
+              "mae": 12.352900881511488,
+              "rmse": 34.43830608104368,
+              "r2": 0.900598786595745
+            },
+            "ridge": {
+              "count": 421889,
+              "mae": 10.804663865992408,
+              "rmse": 33.04466931834687,
+              "r2": 0.9084810680738508
+            }
+          },
+          "quiet_windows": {
+            "persistence": {
+              "count": 342161,
+              "mae": 7.515175604466903,
+              "rmse": 9.99933040974742,
+              "r2": 0.6567570350385776
+            },
+            "ridge": {
+              "count": 342161,
+              "mae": 6.252896905804763,
+              "rmse": 8.62994170840123,
+              "r2": 0.7443324962816673
+            }
+          },
+          "flare_active_windows": {
+            "persistence": {
+              "count": 79728,
+              "mae": 33.11450180614088,
+              "rmse": 76.46386791175614,
+              "r2": 0.8419005222135303
+            },
+            "ridge": {
+              "count": 79728,
+              "mae": 30.339044947479028,
+              "rmse": 73.8819788431273,
+              "r2": 0.8523970805479153
+            }
+          }
+        }
+      },
+      "paired_fits_days": {
+        "overall": {
+          "persistence": {
+            "count": 84221,
+            "mae": 8.647427601192101,
+            "rmse": 15.91290180426871,
+            "r2": 0.9931813793639203
+          },
+          "ridge": {
+            "count": 84221,
+            "mae": 10.853462385929221,
+            "rmse": 24.79112461731933,
+            "r2": 0.9834502964157146
+          }
+        },
+        "quiet_windows": {
+          "persistence": {
+            "count": 69313,
+            "mae": 4.883008959358273,
+            "rmse": 6.755237151707215,
+            "r2": 0.8275591928318009
+          },
+          "ridge": {
+            "count": 69313,
+            "mae": 3.9020314894609798,
+            "rmse": 5.510319258571964,
+            "r2": 0.8852606538891226
+          }
+        },
+        "flare_active_windows": {
+          "persistence": {
+            "count": 14908,
+            "mae": 26.149651193989804,
+            "rmse": 34.90519856755603,
+            "r2": 0.9856437870055789
+          },
+          "ridge": {
+            "count": 14908,
+            "mae": 43.17332619911029,
+            "rmse": 57.7142776069285,
+            "r2": 0.9607512169661644
+          }
+        }
+      },
+      "flare_window_plot": {
+        "plot_path": "results/forecast_backtest_flare.png",
+        "peak_timestamp_utc": "2025-09-30T09:39:58+00:00",
+        "peak_actual_counts": 1772.0,
+        "peak_ridge_prediction": 728.6470684311602,
+        "peak_persistence_prediction": 568.0,
+        "window_start_utc": "2025-09-30T09:24:58+00:00",
+        "window_end_utc": "2025-09-30T09:54:58+00:00",
+        "window_points": 1801
+      }
+    },
+    "evaluation_summary": {
+      "primary_nowcasting_method": "Deterministic causal SoLEXS/HEL1OS detector (ml/nowcasting.py + ml/live_nowcast.py)",
+      "classifier_status": "EXPLORATORY BASELINE ONLY \u2014 not production-grade",
+      "official_catalog": "data/official/noaa_ncei_goes_flare_report_2026.csv",
+      "paired_days": 2,
+      "paired_rows": 86378,
+      "solexs_only_parquet_days": 25,
+      "solexs_only_parquet_rows": 2160000,
+      "official_usable_events": {
+        "C": 3,
+        "M": 1,
+        "X": 0,
+        "events": [
+          {
+            "noaa_event_id": 202607301553,
+            "class": "M1.9",
+            "start_utc": "2026-07-30T15:53:00+00:00",
+            "peak_utc": "2026-07-30T17:00:00+00:00",
+            "end_utc": "2026-07-30T17:55:00+00:00"
+          },
+          {
+            "noaa_event_id": 202608011324,
+            "class": "C1.0",
+            "start_utc": "2026-08-01T13:24:00+00:00",
+            "peak_utc": "2026-08-01T13:30:00+00:00",
+            "end_utc": "2026-08-01T13:36:00+00:00"
+          },
+          {
+            "noaa_event_id": 202608012020,
+            "class": "C1.9",
+            "start_utc": "2026-08-01T20:20:00+00:00",
+            "peak_utc": "2026-08-01T20:26:00+00:00",
+            "end_utc": "2026-08-01T20:30:00+00:00"
+          },
+          {
+            "noaa_event_id": 202608012229,
+            "class": "C2.5",
+            "start_utc": "2026-08-01T22:29:00+00:00",
+            "peak_utc": "2026-08-01T22:40:00+00:00",
+            "end_utc": "2026-08-01T22:47:00+00:00"
+          }
+        ]
+      },
+      "partition_label_rows": {
+        "day_20260730": {
+          "rows": 43191,
+          "quiet": 39170,
+          "C": 0,
+          "M": 4021,
+          "X": 0
+        },
+        "day_20260801": {
+          "rows": 43187,
+          "quiet": 41263,
+          "C": 1924,
+          "M": 0,
+          "X": 0
+        }
+      },
+      "feature_count": 21,
+      "feature_columns": [
+        "solexs_flux",
+        "hel1os_flux",
+        "solexs_rate",
+        "hel1os_rate",
+        "soft_hard_ratio",
+        "solexs_mean_5m",
+        "solexs_std_5m",
+        "hel1os_mean_5m",
+        "hel1os_std_5m",
+        "solexs_mean_30m",
+        "solexs_std_30m",
+        "hel1os_mean_30m",
+        "hel1os_std_30m",
+        "solexs_mean_1h",
+        "solexs_std_1h",
+        "hel1os_mean_1h",
+        "hel1os_std_1h",
+        "solexs_mean_6h",
+        "solexs_std_6h",
+        "hel1os_mean_6h",
+        "hel1os_std_6h"
+      ],
+      "sequence_length": 30,
+      "test_partition": "day_20260801",
+      "legacy_exploratory_diagnostic": {
+        "source": "results/legacy/eval_results/temporal_binary_eval_metrics.json",
+        "superseded_catalog": "data/raw/noaa_flare_catalog.csv",
+        "note": "Archived pre-official diagnostic only; superseded catalog had an unverified Aug 1 X-flare label. Retained solely to document the high false-positive burden and missing positive validation split.",
+        "test_windows": 43158,
+        "quiet_test_windows": 42257,
+        "false_positive_windows": 22097,
+        "true_negative_windows": 20160,
+        "accuracy": 0.4879975902497799,
+        "flare_precision": 0.03917731976693625,
+        "flare_f1": 0.07540064437842588,
+        "validation_flare_windows": 0
+      }
+    },
+    "nowcasting_summary": {
+      "schema_version": "phase-a-1.0",
+      "artifact_backed": true,
+      "live_feed": false,
+      "coverage": {
+        "start": "2026-07-30T12:00:00+00:00",
+        "end": "2026-08-01T23:59:46+00:00",
+        "partitions": [
+          "day_20260730",
+          "day_20260801"
+        ]
+      },
+      "counts": {
+        "solexs": 3,
+        "helios": 13,
+        "master": 16,
+        "solexs_only": 3,
+        "helios_only": 13,
+        "both": 0
+      },
+      "quality": {
+        "input_anomaly_samples": 21240,
+        "input_quality_flagged_samples": 0
+      },
+      "parameters": {
+        "solexs": {
+          "version": "phase-a-1.0",
+          "smoothing_seconds": 15,
+          "baseline_seconds": 900,
+          "baseline_quantile": 0.2,
+          "ratio_threshold": 3.0,
+          "minimum_excess": 12.0,
+          "minimum_duration_seconds": 30,
+          "minimum_separation_seconds": 120,
+          "recovery_ratio": 1.25,
+          "recovery_seconds": 30,
+          "association_seconds": 300
+        },
+        "helios": {
+          "version": "phase-a-1.0",
+          "smoothing_seconds": 15,
+          "baseline_seconds": 900,
+          "baseline_quantile": 0.2,
+          "ratio_threshold": 4.0,
+          "minimum_excess": 15.0,
+          "minimum_duration_seconds": 30,
+          "minimum_separation_seconds": 120,
+          "recovery_ratio": 1.25,
+          "recovery_seconds": 30,
+          "association_seconds": 300
+        },
+        "association_seconds": 300
+      },
+      "classification_note": "Relative intensity categories are detector categories, not GOES classes. Historical M/X labels are reference context only.",
+      "evaluation_note": "No catalogue-level precision/recall is reported: available reference labels are not an independently verified per-instrument detection ground truth."
+    },
+    "colab_ridge_metadata": {
+      "model_name": "Ridge Regression",
+      "window_size_seconds": 600,
+      "forecast_horizon_seconds": 120,
+      "training_dates": [
+        "2026-05-08",
+        "2026-05-09"
+      ],
+      "test_date": "2026-05-10",
+      "metrics": {
+        "persistence": {
+          "MSE": 5674.772091492513,
+          "RMSE": 75.33108316951584,
+          "MAE": 15.387009567690825,
+          "R2": 0.9673319507381458
+        },
+        "ridge": {
+          "MSE": 4289.992520922373,
+          "RMSE": 65.49803448136724,
+          "MAE": 12.94547719830388,
+          "R2": 0.9753037329522746
+        }
+      },
+      "features": {
+        "name": "COUNTS",
+        "units": "counts/sec",
+        "input_shape": [
+          1,
+          600
+        ]
+      },
+      "dependencies": {
+        "numpy": "2.1.3",
+        "pandas": "2.2.3"
+      }
+    },
+    "ridge_reproduction": {
+      "generated_at_utc": "2026-11-27T11:55:09.675829+00:00",
+      "source_archives": [
+        "C:\\Users\\DELL\\Downloads\\AL1_SLX_L1_20260508_v1.0.zip",
+        "C:\\Users\\DELL\\Downloads\\AL1_SLX_L1_20260509_v1.0.zip",
+        "C:\\Users\\DELL\\Downloads\\AL1_SLX_L1_20260510_v1.0.zip"
+      ],
+      "window_policy": "Strictly finite 1s-contiguous 600s input -> t+120s target (no NaN interpolation)",
+      "window_counts": {
+        "20260508": 42480,
+        "20260509": 84235,
+        "20260510": 84960
+      },
+      "train_windows_total": 126715,
+      "test_windows_total": 84960,
+      "reproduced_on_2026_05_10": {
+        "persistence": {
+          "count": 84960,
+          "MSE": 5682.627518832392,
+          "RMSE": 75.38320448768673,
+          "MAE": 15.403319209039548,
+          "R2": 0.9673300782897557
+        },
+        "fresh_ridge_alpha_1": {
+          "count": 84960,
+          "MSE": 4295.4609375,
+          "RMSE": 65.53976440429688,
+          "MAE": 12.95989990234375,
+          "R2": 0.9753050208091736
+        },
+        "frozen_handoff_ridge": {
+          "count": 84960,
+          "MSE": 4295.935336815039,
+          "RMSE": 65.54338514918983,
+          "MAE": 12.959697088205647,
+          "R2": 0.9753022927051083
+        }
+      },
+      "colab_metadata_reported": {
+        "persistence": {
+          "MSE": 5674.772091492513,
+          "RMSE": 75.33108316951584,
+          "MAE": 15.387009567690825,
+          "R2": 0.9673319507381458
+        },
+        "ridge": {
+          "MSE": 4289.992520922373,
+          "RMSE": 65.49803448136724,
+          "MAE": 12.94547719830388,
+          "R2": 0.9753037329522746
+        }
+      },
+      "fresh_ridge_coef_sum": 0.8931463956832886,
+      "fresh_ridge_intercept": 1.5875682830810547,
+      "frozen_ridge_coef_sum": 0.8931467042971032,
+      "frozen_ridge_intercept": 1.5870451552109746
+    }
+  }
+}

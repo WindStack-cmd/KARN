@@ -14,14 +14,22 @@ reporting.
      association).
    - Produces 16 master events across the two paired days (`3` SoLEXS, `13`
      HEL1OS, `0` `BOTH`) and supports interactive Historical Replay via FastAPI.
+   - Independently validated unchanged on `25` unseen 2025 SoLEXS Parquet days
+     (`results/experiments/nowcast_event_eval.json`): `98.45%` per-minute
+     precision, `83/139` (`59.71%`) official NOAA events (`13/13` M-class,
+     `70/126` C-class, `0` X-class).
 2. **Exploratory Neural Classifier (`ml/models_v3.py`, frozen checkpoint)**
-   - Secondary exploratory baseline only; **not production-grade**. Two paired
+   - Archived baseline only; **not used for decisions**. Two paired
      observation days are insufficient for supervised deep-learning
      generalization (see known false-positive diagnostic below).
 3. **120-Second Forecasting (`ml/forecast_inference.py`, Ridge Regression)**
    - Uses the latest contiguous 600-second window of SoLEXS count rate
      (`solexs_flux`, raw `COUNTS` in counts/s) to forecast SoLEXS count rate 120
      seconds ahead.
+4. **Read-Only Research Tab (`/api/experiments/summary`, `experiment/max-improvements`)**
+   - Displays experimental Forecast v2 (promotion criteria not met, baseline Ridge retained),
+     120s Flare-ONSET models, 25-day independent nowcaster evaluation, and
+     PRELIMINARY SoLEXS-to-GOES peak flux calibration (`0` X-class events).
 
 ---
 

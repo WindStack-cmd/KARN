@@ -46,10 +46,10 @@ def verify_api_key(key: Optional[str] = Depends(api_key_header)):
 
 try:
     from .models_v3 import KarnMultiTaskEngine
-    from .live_nowcast import HistoricalReplay
+    from .live_nowcast import HistoricalReplay, StreamingNowcastEngine
 except ImportError:  # Supports `uvicorn main:app` from the ml directory.
     from models_v3 import KarnMultiTaskEngine
-    from live_nowcast import HistoricalReplay
+    from live_nowcast import HistoricalReplay, StreamingNowcastEngine
 
 ROOT = Path(__file__).resolve().parents[1]
 PROCESSED, WINDOWS = ROOT / "data" / "processed", ROOT / "data" / "processed" / "training_windows"
@@ -449,6 +449,37 @@ def forecast_backtest() -> dict[str, Any]:
         raise unavailable(str(exc)) from exc
 
 
+@lru_cache(maxsize=1)
+def latest_causal_window_state() -> dict[str, Any]:
+    """Run the sequential causal detector over the final partition ending at the latest window."""
+    data = telemetry_frame()
+    last_partition = data["partition"].dropna().iloc[-1]
+    part = data.loc[data["partition"] == last_partition].sort_values("timestamp").reset_index(drop=True)
+    # Feed enough trailing rows (>= 915s warm-up; last 3600 rows = 1h) cleanly without mutating live replay state.
+    tail = part.tail(3600)
+    engine = StreamingNowcastEngine()
+    last_status: dict[str, Any] = {}
+    for row in tail.to_dict("records"):
+        last_status = engine.ingest(row)
+    last_row = tail.iloc[-1]
+    sol_obs = last_status.get("solexs", {}).get("observation") or {}
+    hel_obs = last_status.get("helios", {}).get("observation") or {}
+    return {
+        "timestamp": serialise(last_row["timestamp"]),
+        "partition": str(last_partition),
+        "solexs_flux": serialise(last_row.get("solexs_flux")),
+        "hel1os_flux": serialise(last_row.get("hel1os_flux")),
+        "solexs_state": last_status.get("solexs", {}).get("state"),
+        "helios_state": last_status.get("helios", {}).get("state"),
+        "master_state": last_status.get("master", {}).get("state"),
+        "solexs_smoothed": serialise(sol_obs.get("smoothed_value")),
+        "solexs_background": serialise(sol_obs.get("background")),
+        "solexs_threshold": serialise(sol_obs.get("threshold")),
+        "helios_background": serialise(hel_obs.get("background")),
+        "historical_source_label": serialise(last_row.get("original_class", "Unavailable")),
+    }
+
+
 @app.get("/api/model/prediction")
 def model_prediction() -> dict[str, Any]:
     """Run the frozen exploratory model on the last real contiguous processed 30-step window."""
@@ -480,6 +511,7 @@ def model_prediction() -> dict[str, Any]:
             "window_partition": str(last_partition),
             "window_shape": [30, 21],
             "historical_source_label": serialise(window.iloc[-1].get("original_class", "Unavailable")),
+            "causal_detector_at_latest": latest_causal_window_state(),
             "note": "Exploratory binary output (Quiet vs Flare). Primary nowcasting uses the deterministic causal detector.",
         }
     except Exception as exc:
@@ -777,3 +809,43 @@ def nowcast_events() -> dict[str, Any]:
             }
     except Exception as exc:
         raise unavailable(str(exc)) from exc
+
+
+EXPERIMENTS_DIR = ROOT / "results" / "experiments"
+EXPERIMENT_FILES = {
+    "current_reference": "current_reference.json",
+    "forecast_v2": "forecast_v2.json",
+    "onset_forecast": "onset_forecast.json",
+    "nowcast_event_eval": "nowcast_event_eval.json",
+    "solexs_goes_calibration": "solexs_goes_calibration.json",
+}
+
+
+@app.get("/api/experiments/summary")
+def experiments_summary() -> dict[str, Any]:
+    """Read-only summary of experimental evaluation artifacts under results/experiments/."""
+    artifacts: dict[str, Any] = {}
+    for key, filename in EXPERIMENT_FILES.items():
+        path = EXPERIMENTS_DIR / filename
+        if not path.exists():
+            artifacts[key] = {
+                "available": False,
+                "reason": f"Not run or skipped ({filename} missing)",
+                "data": None,
+            }
+            continue
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            artifacts[key] = {"available": True, "reason": None, "data": payload}
+        except Exception as exc:
+            artifacts[key] = {
+                "available": False,
+                "reason": f"Unable to parse {filename}: {exc}",
+                "data": None,
+            }
+    return {
+        "experimental": True,
+        "read_only": True,
+        "warning": "Experimental, small-sample research outputs only — not production calibrated and not wired into default demo endpoints.",
+        "artifacts": artifacts,
+    }
