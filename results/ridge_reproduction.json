@@ -1,0 +1,57 @@
+{
+  "generated_at_utc": "2026-11-27T11:55:09.675829+00:00",
+  "source_archives": [
+    "C:\\Users\\DELL\\Downloads\\AL1_SLX_L1_20260508_v1.0.zip",
+    "C:\\Users\\DELL\\Downloads\\AL1_SLX_L1_20260509_v1.0.zip",
+    "C:\\Users\\DELL\\Downloads\\AL1_SLX_L1_20260510_v1.0.zip"
+  ],
+  "window_policy": "Strictly finite 1s-contiguous 600s input -> t+120s target (no NaN interpolation)",
+  "window_counts": {
+    "20260508": 42480,
+    "20260509": 84235,
+    "20260510": 84960
+  },
+  "train_windows_total": 126715,
+  "test_windows_total": 84960,
+  "reproduced_on_2026_05_10": {
+    "persistence": {
+      "count": 84960,
+      "MSE": 5682.627518832392,
+      "RMSE": 75.38320448768673,
+      "MAE": 15.403319209039548,
+      "R2": 0.9673300782897557
+    },
+    "fresh_ridge_alpha_1": {
+      "count": 84960,
+      "MSE": 4295.4609375,
+      "RMSE": 65.53976440429688,
+      "MAE": 12.95989990234375,
+      "R2": 0.9753050208091736
+    },
+    "frozen_handoff_ridge": {
+      "count": 84960,
+      "MSE": 4295.935336815039,
+      "RMSE": 65.54338514918983,
+      "MAE": 12.959697088205647,
+      "R2": 0.9753022927051083
+    }
+  },
+  "colab_metadata_reported": {
+    "persistence": {
+      "MSE": 5674.772091492513,
+      "RMSE": 75.33108316951584,
+      "MAE": 15.387009567690825,
+      "R2": 0.9673319507381458
+    },
+    "ridge": {
+      "MSE": 4289.992520922373,
+      "RMSE": 65.49803448136724,
+      "MAE": 12.94547719830388,
+      "R2": 0.9753037329522746
+    }
+  },
+  "fresh_ridge_coef_sum": 0.8931463956832886,
+  "fresh_ridge_intercept": 1.5875682830810547,
+  "frozen_ridge_coef_sum": 0.8931467042971032,
+  "frozen_ridge_intercept": 1.5870451552109746
+}

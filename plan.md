@@ -1,18 +1,16 @@
-# KARN plan
+# KARN Stabilization & Provenance Plan
 
 ## Status
-- Git history is preserved; no destructive reset/rebase was used.
-- No active rebase remains; stale rebase metadata was already cleared.
-- Current repository is not ready for push because the working tree has local modifications and the generated training-window tensors do not yet align with the current processed label state.
+- Phase 1 complete: Ridge forecasting aligned to `solexs_flux` (`COUNTS`, counts/s) across inference, API, UI, and tests.
+- Phase 2 complete: Backend/frontend ports unified on `8001`, unused Supabase artifacts removed, `requirements.txt` verified in a fresh venv with `scikit-learn==1.9.0` (`ml/validate_pipeline.py` passes).
+- Phase 3 & 3b complete: Superseded `noaa_flare_catalog.csv`-dependent reports archived to `results/legacy/`; active docs, API (`ml/eval_results/current_evaluation_summary.json`), and `docs/MODEL_PROVENANCE.md` reconciled with official disk data (`3 C, 1 M, 0 X` overlaps; deterministic causal nowcasting primary; exploratory neural classifier honest caveats; no Fermi data in repo).
 
-## Immediate next steps
-1. Review and decide whether the modified raw catalog and validation artifacts should be kept or discarded.
-2. Rebuild/verify the generated split tensors in `data/processed/training_windows` from the current processed label generation logic.
-3. Re-run `python ml/validate_pipeline.py` after the tensor rebuild.
-4. Only push after the repo is clean and validation passes without scientific over-claiming.
+## Remaining Phases
+- Phase 4: Local forecast backtest (`ml/backtest_forecast.py`) on `SoLEXS_dataset.parquet`.
+- Phase 5: Frontend visualization & UX upgrades (`ForecastPanel.jsx`, replay flare-jump shortcut, Overview engine comparison, graceful API retry).
+- Phase 6: Consolidated `pytest` coverage (nowcasting, replay, forecast validation edge cases), stray script cleanup, and full end-to-end smoke test.
 
-## Safety guardrails
-- Never modify raw FITS or telemetry files.
-- Keep Git history intact.
-- Do not claim scientific validity for prototype or synthetic labels.
-- Keep training CPU-safe and lightweight.
+## Guardrails
+- Never modify raw FITS/parquet/catalog files (`data/raw/`, `data/official/`).
+- Never delete model/data artifacts; archive legacy reports under `results/legacy/`.
+- Never claim synthetic, unverified, or absent-dataset metrics.

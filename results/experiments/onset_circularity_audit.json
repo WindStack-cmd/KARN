@@ -1,0 +1,18 @@
+{
+  "generated_at_utc": "2026-12-03T07:45:33.405693+00:00",
+  "split": "parquet_test",
+  "test_dates": [
+    "2025-09-30",
+    "2025-10-01",
+    "2025-10-02",
+    "2025-10-03"
+  ],
+  "train_quiet_p95_counts": 70.0,
+  "quiet_now_only_total_windows": 331126,
+  "quiet_now_only_positive_windows": 2203,
+  "positives_already_above_threshold_at_t": 1123,
+  "positives_already_above_threshold_fraction": 0.5097594189741262,
+  "positives_above_threshold_within_30s_of_t": 1840,
+  "positives_within_30s_fraction": 0.8352246935996369,
+  "shared_baseline_description": "Target rule threshold max(3.0 * trailing_900s_q20, 70.0) and causal features (quiet_baseline_900, log_ratio_last_baseline, excess_over_baseline) use the same causal trailing 900s 20th-percentile baseline; no future data leaks, but partial skill reflects near-onset ramp detections."
+}

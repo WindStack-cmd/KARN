@@ -1,0 +1,149 @@
+{
+  "generated_at_utc": "2026-11-27T13:14:55.322550+00:00",
+  "rows": [
+    {
+      "area": "Forecast MAE/RMSE/R\u00b2 (Parquet Test 4d)",
+      "item": "Overall (n=337659)",
+      "current": "Ridge `11.99 / 36.69 / 0.9069` (Pers `13.56 / 38.15 / 0.8993`)",
+      "after": "`ridge_log1p` `11.42 / 39.92 / 0.8897`; val-best `ridge_eng_logdelta` `12.17 / 41.50 / 0.8808`",
+      "ci": "\u0394Ridge -0.57 [-1.08, -0.03]; \u0394Pers -2.15 [-2.58, -1.49]",
+      "verdict": "improved vs both (Gate A failed due to Paired FITS flare-active; not wired)"
+    },
+    {
+      "area": "Forecast MAE/RMSE/R\u00b2 (Parquet Test 4d)",
+      "item": "Quiet (n=261431)",
+      "current": "Ridge `6.39 / 8.83 / 0.7516` (Pers `7.62 / 10.16 / 0.6707`)",
+      "after": "`ridge_log1p` `5.87 / 8.22 / 0.7848`; val-best `ridge_eng_logdelta` `5.85 / 8.14 / 0.7885`",
+      "ci": "\u0394Ridge -0.52 [-0.70, -0.32]; \u0394Pers -1.75 [-1.88, -1.62]",
+      "verdict": "improved vs both (Gate A failed due to Paired FITS flare-active; not wired)"
+    },
+    {
+      "area": "Forecast MAE/RMSE/R\u00b2 (Parquet Test 4d)",
+      "item": "Flare-active (n=76228)",
+      "current": "Ridge `31.20 / 75.46 / 0.8490` (Pers `33.93 / 78.06 / 0.8384`)",
+      "after": "`ridge_log1p` `30.44 / 82.64 / 0.8189`; val-best `ridge_eng_logdelta` `33.85 / 86.03 / 0.8037`",
+      "ci": "\u0394Ridge -0.77 [-2.10, 2.32]; \u0394Pers -3.50 [-4.51, -0.17]",
+      "verdict": "improved vs both (Gate A failed due to Paired FITS flare-active; not wired)"
+    },
+    {
+      "area": "Forecast MAE/RMSE/R\u00b2 (Parquet Test 4d)",
+      "item": "Onset (n=5019)",
+      "current": "Ridge `130.33 / 226.48 / 0.2979` (Pers `139.06 / 239.43 / 0.2153`)",
+      "after": "`ridge_log1p` `134.78 / 236.23 / 0.2362`; val-best `ridge_eng_logdelta` `127.51 / 218.50 / 0.3465`",
+      "ci": "\u0394Ridge 4.45 [3.53, 5.69]; \u0394Pers -4.29 [-5.49, -1.89]",
+      "verdict": "improved on MAE (Gate A failed overall; experimental only)"
+    },
+    {
+      "area": "Forecast MAE/RMSE/R\u00b2 (Paired FITS Test 2d)",
+      "item": "Overall (n=84221)",
+      "current": "Ridge `10.85 / 24.79 / 0.9835` (Pers `8.65 / 15.91 / 0.9932`)",
+      "after": "`ridge_log1p` `7.75 / 16.64 / 0.9925`; val-best `ridge_eng_logdelta` `9.99 / 26.20 / 0.9815`",
+      "ci": "\u0394Ridge -3.10 [-6.17, -0.09]; \u0394Pers -0.90 [-1.01, -0.78]",
+      "verdict": "improved vs both (Gate A failed due to Paired FITS flare-active; not wired)"
+    },
+    {
+      "area": "Forecast MAE/RMSE/R\u00b2 (Paired FITS Test 2d)",
+      "item": "Quiet (n=69313)",
+      "current": "Ridge `3.90 / 5.51 / 0.8853` (Pers `4.88 / 6.76 / 0.8276`)",
+      "after": "`ridge_log1p` `3.70 / 5.29 / 0.8944`; val-best `ridge_eng_logdelta` `3.69 / 5.28 / 0.8947`",
+      "ci": "\u0394Ridge -0.20 [-0.37, -0.09]; \u0394Pers -1.18 [-1.45, -1.01]",
+      "verdict": "improved vs both (Gate A failed due to Paired FITS flare-active; not wired)"
+    },
+    {
+      "area": "Forecast MAE/RMSE/R\u00b2 (Paired FITS Test 2d)",
+      "item": "Flare-active (n=14908)",
+      "current": "Ridge `43.17 / 57.71 / 0.9608` (Pers `26.15 / 34.91 / 0.9856`)",
+      "after": "`ridge_log1p` `26.57 / 37.88 / 0.9831`; val-best `ridge_eng_logdelta` `39.26 / 61.22 / 0.9558`",
+      "ci": "\u0394Ridge -16.60 [-16.60, -16.60]; \u0394Pers 0.42 [0.42, 0.42]",
+      "verdict": "improved vs Current Ridge, behind Persistence by 0.42 (not wired)"
+    },
+    {
+      "area": "Forecast MAE/RMSE/R\u00b2 (Paired FITS Test 2d)",
+      "item": "Onset (n=110)",
+      "current": "Ridge `32.98 / 35.73 / 0.2490` (Pers `39.18 / 41.85 / -0.0307`)",
+      "after": "`ridge_log1p` `32.29 / 35.11 / 0.2745`; val-best `ridge_eng_logdelta` `32.90 / 35.43 / 0.2615`",
+      "ci": "\u0394Ridge -0.69 [-2.93, 2.81]; \u0394Pers -6.89 [-10.45, -1.35]",
+      "verdict": "improved on MAE (Gate A failed overall; experimental only)"
+    },
+    {
+      "area": "Onset Forecast",
+      "item": "Parquet Test \u2014 All windows (20 ep.)",
+      "current": "Pers TSS `0.7314`, HSS `0.8139` (No ML onset model on main)",
+      "after": "LogReg TSS `0.9202`, HSS `0.5529`, BSS `0.5567`; HGB TSS `0.8924`, HSS `0.5627`, BSS `0.6379`",
+      "ci": "LogReg \u0394Pers TSS [0.1638, 0.2413]; HGB \u0394Pers [0.0687, 0.2921]",
+      "verdict": "improved (Gate B PASSED; 20 test episodes, FAR ~58-60% at TSS-opt threshold)"
+    },
+    {
+      "area": "Onset Forecast",
+      "item": "Parquet Test \u2014 Quiet now only (Pre-onset)",
+      "current": "Pers TSS `0.0000`, HSS `0.0000` (No ML onset model on main)",
+      "after": "LogReg TSS `0.8064`, HSS `0.2350`, BSS `-0.4275`; HGB TSS `0.7866`, HSS `0.2457`, BSS `0.1571`",
+      "ci": "LogReg \u0394Pers TSS [0.6613, 0.9447]; HGB \u0394Pers [0.6682, 0.9075]",
+      "verdict": "improved (Gate B PASSED; 20 test episodes, FAR ~58-60% at TSS-opt threshold)"
+    },
+    {
+      "area": "Onset Forecast",
+      "item": "Paired FITS Test (2d)",
+      "current": "Not implemented",
+      "after": "0 positive sustained episodes; POFD LogReg `0.0277`, HGB `0.0207`",
+      "ci": "TSS undefined (0 positives)",
+      "verdict": "not improved / mixed (0 sustained >=70 counts/s episodes; ratio rule missed slow M1.9)"
+    },
+    {
+      "area": "Nowcaster (NOT INDEP.)",
+      "item": "Paired 2d \u2014 SoLEXS",
+      "current": "Unscored on main (no official bin/event metrics)",
+      "after": "Min TP/FP/FN `34/0/190`, POD `0.152`, FAR `0.000`, TSS `0.152`, HSS `0.232`; Event `4/5`",
+      "ci": "n=2d dev set (no CI)",
+      "verdict": "quantified (NOT independent \u2014 paired days were threshold dev data)"
+    },
+    {
+      "area": "Nowcaster (NOT INDEP.)",
+      "item": "Paired 2d \u2014 HEL1OS",
+      "current": "Unscored on main (no official bin/event metrics)",
+      "after": "Min TP/FP/FN `33/205/191`, POD `0.147`, FAR `0.861`, TSS `-0.021`, HSS `-0.021`; Event `1/5`",
+      "ci": "n=2d dev set (no CI)",
+      "verdict": "quantified / high FAR on HEL1OS (9 unmatched triggers; hypotheses only)"
+    },
+    {
+      "area": "Nowcaster (NOT INDEP.)",
+      "item": "Paired 2d \u2014 Either",
+      "current": "Unscored on main (no official bin/event metrics)",
+      "after": "Min TP/FP/FN `67/205/157`, POD `0.299`, FAR `0.754`, TSS `0.131`, HSS `0.120`; Event `5/5`",
+      "ci": "n=2d dev set (no CI)",
+      "verdict": "quantified (NOT independent \u2014 paired days were threshold dev data)"
+    },
+    {
+      "area": "Nowcaster (INDEP.)",
+      "item": "25-day Parquet \u2014 SoLEXS",
+      "current": "Not evaluated on main",
+      "after": "Min TP/FP/FN `954/15/2997`, POD `0.241`, FAR `0.015`, TSS `0.241`, HSS `0.359`; Events `83/139` (M `13/13`, C `70/126`)",
+      "ci": "TSS [0.207, 0.281]; HSS [0.315, 0.411]; FAR [0.005, 0.030]",
+      "verdict": "improved (independent 25d benchmark against NOAA 2025; 98.45% min precision)"
+    },
+    {
+      "area": "Flare Classification",
+      "item": "SoLEXS Peak -> GOES Flux & B/C/M Class (PRELIMINARY)",
+      "current": "Relative intensity only; frozen CNN-LSTM legacy precision `0.0392`",
+      "after": "Holdout (n=46): OLS `0.870` (R\u00b2 `0.911`), Huber `1.000` (R\u00b2 `0.988`); LOOCV (n=147): OLS `0.959`, Huber `0.966`",
+      "ci": "Train OLS slope 0.609 t-CI [0.545, 0.673]",
+      "verdict": "improved for B/C/M preliminary estimation only (NOT wired into default classifier; train M n=5 < 8)"
+    },
+    {
+      "area": "Unvalidated / Out of Scope",
+      "item": "X-class flare classification & calibration",
+      "current": "0 real X-class events on main",
+      "after": "0 real X-class events observed in 2025 Parquet or 2026 FITS",
+      "ci": "\u2014",
+      "verdict": "not done: 0 real X-class events available in dataset"
+    },
+    {
+      "area": "Unvalidated / Out of Scope",
+      "item": "Multi-hour / 24h flare forecasting (with SHAP magnetograms)",
+      "current": "Not implemented",
+      "after": "Not implemented (X-ray counts only; no HMI/SHARP or EUV features)",
+      "ci": "\u2014",
+      "verdict": "not done: missing photospheric magnetic-field / multi-year GOES-Aditya data"
+    }
+  ]
+}
