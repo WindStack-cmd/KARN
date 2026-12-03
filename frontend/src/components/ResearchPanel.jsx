@@ -87,6 +87,7 @@ export default function ResearchPanel() {
   const arts = payload?.artifacts || {}
   const fv2 = arts.forecast_v2?.available ? arts.forecast_v2.data : null
   const onset = arts.onset_forecast?.available ? arts.onset_forecast.data : null
+  const onsetCirc = arts.onset_circularity_audit?.available ? arts.onset_circularity_audit.data : null
   const nowcast = arts.nowcast_event_eval?.available ? arts.nowcast_event_eval.data : null
   const calib = arts.solexs_goes_calibration?.available ? arts.solexs_goes_calibration.data : null
 
@@ -125,7 +126,7 @@ export default function ResearchPanel() {
 
   const forecastModels = [
     ['persistence', 'Persistence (y(t))'],
-    ['ridge_baseline', 'Current Ridge (demo default)'],
+    ['ridge_baseline', 'Current Ridge (deployed default)'],
     ['ridge_log1p', 'v2a: Ridge on log1p(counts)'],
     ['ridge_eng_logdelta', 'v2b: Ridge+Eng (log-delta, val winner)'],
     ['hgb_eng_logdelta', 'v2b: HGB+Eng (log-delta)'],
@@ -172,7 +173,7 @@ export default function ResearchPanel() {
       <div className="science-note" style={{ borderColor: '#8d642e', background: '#281f13', color: '#ffdf9e' }}>
         <AlertTriangle size={20} style={{ flexShrink: 0 }} />
         <span>
-          <b>EXPERIMENTAL · SMALL-SAMPLE · NOT PRODUCTION:</b> {payload?.warning} Default API predictions and the Demo Ridge forecaster remain completely isolated and unchanged.
+          <b>EXPERIMENTAL · SMALL-SAMPLE · NOT PRODUCTION:</b> {payload?.warning} Default API predictions and the deployed Ridge forecaster remain completely isolated and unchanged.
         </span>
       </div>
 
@@ -262,6 +263,15 @@ export default function ResearchPanel() {
               <strong>{onset.parquet_test_evaluation?.episodes ?? '—'}</strong>
               <small>{onset.splits?.parquet_chronological?.test?.length ?? 4} unseen test days</small>
             </div>
+          </div>
+          <div className="science-note warn-banner" style={{ marginBottom: 14 }}>
+            <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
+            <span>
+              <b>Preliminary:</b> the label rule and the features share the same trailing 900 s baseline, so part of this skill is near-onset detection rather than early warning. False-alarm ratio <b>{fmt(qHgb?.metrics?.far_ratio, 3)}</b> (HGB; <b>{fmt(qLr?.metrics?.far_ratio, 3)}</b> LogReg) means about <b>{fmtPct(qHgb?.metrics?.precision)}</b> (HGB; <b>{fmtPct(qLr?.metrics?.precision)}</b> LogReg) of alerts were correct; <b>{onset.parquet_test_evaluation?.episodes ?? '—'}</b> episodes.
+              {onsetCirc ? (
+                <> Circularity audit: <b>{nf.format(onsetCirc.positives_already_above_threshold_at_t)}/{nf.format(onsetCirc.quiet_now_only_positive_windows)}</b> ({fmtPct(onsetCirc.positives_already_above_threshold_fraction)}) pre-onset positives already exceed the causal threshold at <i>t</i> (&lt;30 s streak; <b>{nf.format(onsetCirc.positives_above_threshold_within_30s_of_t)}/{nf.format(onsetCirc.quiet_now_only_positive_windows)}</b>, {fmtPct(onsetCirc.positives_within_30s_fraction)} reach threshold within 30 s of <i>t</i>).</>
+              ) : null}
+            </span>
           </div>
           <p className="muted">
             <b>Event rule:</b> {onset.event_rule?.description}

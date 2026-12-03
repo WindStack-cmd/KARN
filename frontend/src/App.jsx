@@ -153,6 +153,7 @@ export default function App() {
   const mClass = ev3b?.by_class?.M
   const cClass = ev3b?.by_class?.C
   const xClass = ev3b?.by_class?.X
+  const ev3bMatch = nc3b?.cmx_only?.per_event?.detection_matching_counts?.SoLEXS
   const allEvWilson = ev3b ? wilsonCI(ev3b.hits, ev3b.covered_official_events) : null
   const mWilson = mClass ? wilsonCI(mClass.hits, mClass.total) : null
   const cWilson = cClass ? wilsonCI(cClass.hits, cClass.total) : null
@@ -189,9 +190,9 @@ export default function App() {
       <Metric label="Official NOAA events" value={`${officialEvents?.C ?? 3} C · ${officialEvents?.M ?? 1} M · ${officialEvents?.X ?? 0} X`} hint="overlapping paired FITS coverage" />
       <Metric label="Master causal events" value={d.nowcasting?.counts?.master ?? '—'} hint={`${d.nowcasting?.counts?.solexs ?? 0} SoLEXS · ${d.nowcasting?.counts?.helios ?? 0} HEL1OS`} />
       <Metric
-        label="Indep. 25d precision (2025)"
+        label="Indep. 25d minute-level precision"
         value={min3b ? pct(min3b.precision) : '—'}
-        hint={ev3b ? `${ev3b.hits}/${ev3b.covered_official_events} NOAA events · TSS ${value(min3b?.tss, 3)}` : 'independent SoLEXS benchmark'}
+        hint={ev3b ? `flagged minutes inside NOAA flare windows · ${ev3b.hits}/${ev3b.covered_official_events} events` : 'independent SoLEXS benchmark'}
         tone="good"
       />
     </div>
@@ -202,11 +203,11 @@ export default function App() {
             <Metric
               label="Events detected"
               value={`${ev3b.hits}/${ev3b.covered_official_events} (${pct(ev3b.event_pod)})`}
-              hint={`95% Wilson CI ${fmtPctInterval(allEvWilson)}`}
+              hint={`95% Wilson CI ${fmtPctInterval(allEvWilson)}${ev3bMatch ? ` · ${ev3bMatch.unmatched} of ${ev3bMatch.detected} detected events had no NOAA match` : ''}`}
               tone="good"
             />
             <Metric
-              label="Per-minute precision"
+              label="Minute-level precision (flagged minutes inside NOAA flare windows)"
               value={pct(min3b.precision)}
               hint={`${nf.format(min3b.tp)} TP · ${nf.format(min3b.fp)} FP (FAR ${value(min3b.far_ratio, 4)})`}
               tone="good"
@@ -223,6 +224,7 @@ export default function App() {
             />
           </div>
           <p className="muted">
+            {ev3bMatch ? <><b>Event-level false alarms:</b> {ev3bMatch.unmatched} of {ev3bMatch.detected} detected events had no NOAA match. </> : null}
             Minute-level recall is low (the detector flags the conspicuous part of each flare); {xClass?.total ?? 0} X-class events in the data.
           </p>
         </>
@@ -409,7 +411,7 @@ export default function App() {
                   <th>FAR [95% CI]</th>
                   <th>TSS [95% CI]</th>
                   <th>HSS [95% CI]</th>
-                  <th>Precision</th>
+                  <th>Minute-level precision (flagged minutes inside NOAA flare windows)</th>
                   <th>Event Recall (Wilson 95% CI)</th>
                 </tr>
               </thead>
@@ -431,6 +433,7 @@ export default function App() {
                     <b>M-class:</b> {mClass?.hits}/{mClass?.total} ({pct(mClass?.event_pod)}, Wilson 95% CI {fmtPctInterval(mWilson)}) ·{' '}
                     <b>C-class:</b> {cClass?.hits}/{cClass?.total} ({pct(cClass?.event_pod)}, Wilson 95% CI {fmtPctInterval(cWilson)}) ·{' '}
                     <b>X-class:</b> {xClass?.total ?? 0} observed ·{' '}
+                    {ev3bMatch ? <><b>{ev3bMatch.unmatched} of {ev3bMatch.detected} detected events had no NOAA match</b> ·{' '}</> : null}
                     <b>Median peak lag:</b> {ev3b.median_peak_lead_lag_sec > 0 ? `+${ev3b.median_peak_lead_lag_sec}` : ev3b.median_peak_lead_lag_sec}s (trigger lag {ev3b.median_causal_trigger_lead_lag_sec}s)
                   </td>
                 </tr>

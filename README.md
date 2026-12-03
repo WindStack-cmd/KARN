@@ -15,8 +15,9 @@ reporting.
    - Produces 16 master events across the two paired days (`3` SoLEXS, `13`
      HEL1OS, `0` `BOTH`) and supports interactive Historical Replay via FastAPI.
    - Independently validated unchanged on `25` unseen 2025 SoLEXS Parquet days
-     (`results/experiments/nowcast_event_eval.json`): `98.45%` per-minute
-     precision, `83/139` (`59.71%`) official NOAA events (`13/13` M-class,
+     (`results/experiments/nowcast_event_eval.json`): `98.45%` minute-level
+     precision (flagged minutes inside NOAA flare windows; `1` of `82` detected
+     events had no NOAA match), `83/139` (`59.71%`) official NOAA events (`13/13` M-class,
      `70/126` C-class, `0` X-class).
 2. **Exploratory Neural Classifier (`ml/models_v3.py`, frozen checkpoint)**
    - Archived baseline only; **not used for decisions**. Two paired

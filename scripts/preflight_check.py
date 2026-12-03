@@ -32,6 +32,7 @@ def main() -> int:
         ROOT / "results" / "experiments" / "current_reference.json",
         ROOT / "results" / "experiments" / "forecast_v2.json",
         ROOT / "results" / "experiments" / "onset_forecast.json",
+        ROOT / "results" / "experiments" / "onset_circularity_audit.json",
         ROOT / "results" / "experiments" / "nowcast_event_eval.json",
         ROOT / "results" / "experiments" / "solexs_goes_calibration.json",
         ROOT / "results" / "experiments" / "comparison_current_vs_after.md",
