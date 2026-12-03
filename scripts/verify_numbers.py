@@ -21,6 +21,7 @@ JSON_SOURCES = [
     ROOT / "results" / "experiments" / "nowcast_event_eval.json",
     ROOT / "results" / "experiments" / "solexs_goes_calibration.json",
     ROOT / "results" / "experiments" / "comparison_current_vs_after.json",
+    ROOT / "results" / "experiments" / "onset_circularity_audit.json",
 ]
 
 DOCS_TO_CHECK = [

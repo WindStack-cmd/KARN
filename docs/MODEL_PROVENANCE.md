@@ -11,11 +11,11 @@ This document records the verifiable provenance of every model, data source, and
    - `ml/karn_lstm_v2.pth` (commit `79cb170`, `2026-08-01`) trained `FlareRecurrentLSTM` on `goes_flux_combined.csv` + `full_catalog_v2.csv` via `ml/dataset_v2.py` (synthesizes Gaussian flare curves where real GOES flux is absent). Retired, no saved metrics, not used by active API.
 2. **Real Aditya-L1 SoLEXS + HEL1OS Pipeline:**
    - Synchronized paired Level-1 FITS observations (`day_20260730` and `day_20260801`, `86,378` rows) with `21` causal features (`closed='left'`) and official NOAA/NCEI 2026 overlaps. Exploratory CNN-LSTM (`karn_binary_flare_temporal_experiment.pt`) frozen due to `2` paired days (`0` validation flares).
-3. **Verified Submission Demo on `main` (Preserved Untouched):**
+3. **Verified Default Production Pipeline on `main` (Preserved Untouched):**
    - **Primary Nowcasting (`T = 0s`):** Deterministic causal SoLEXS/HEL1OS detector and Historical Replay (`ml/nowcasting.py`, `ml/live_nowcast.py`).
    - **Forecasting (`T + 120s`):** Colab-handoff Ridge Regression (`models/forecast/ridge_model.pkl`) over `600s` raw `COUNTS` (`solexs_flux`).
 4. **Isolated Research Experiments (`experiment/max-improvements`):**
-   - `ml/exp_forecast_v2.py`: Count-rate regression v2 (`models/forecast_v2/{ridge_log1p.pkl, ridge_eng_logdelta.pkl, hgb_eng_logdelta.pkl, mlp_eng_logdelta.pt}`). Gate A failed -> NOT wired into demo API.
+   - `ml/exp_forecast_v2.py`: Count-rate regression v2 (`models/forecast_v2/{ridge_log1p.pkl, ridge_eng_logdelta.pkl, hgb_eng_logdelta.pkl, mlp_eng_logdelta.pt}`). Promotion criteria not met -> NOT wired into deployed API.
    - `ml/exp_onset_forecast.py`: Probabilistic 120s flare-ONSET classifiers (`models/forecast_v2/{onset_logreg_balanced.pkl, onset_hgb_classifier.pkl}`). Gate B passed -> surfaced read-only in Research UI.
    - `ml/exp_nowcast_eval.py`: Quantitative per-minute & per-event evaluation of unchanged `phase-a-1.0` detector against official NOAA 2026 (paired) and newly archived NOAA 2025 (`data/official/noaa_ncei_goes_flare_report_2025.csv`, 25-day Parquet).
    - `ml/exp_calibration.py`: PRELIMINARY SoLEXS-to-GOES power-law flux/class calibration across `147` B/C/M events (`n_X = 0`).

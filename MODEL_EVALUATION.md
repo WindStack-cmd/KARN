@@ -1,6 +1,6 @@
 # Model Evaluation
 
-## 1. Demo Default Forecasting (Ridge Regression, 120s Ahead)
+## 1. Deployed Default Forecasting (Ridge Regression, 120s Ahead)
 
 ### Inherited Colab Handoff Metrics (Inherited, Not Reproducible From Repo-Only Files)
 `colab/KARN_Ridge_Backend_Handoff/metadata.json` records metrics for `2026-05-10` (reproduced locally in `results/ridge_reproduction.json` from raw ZIPs stored outside the repo in `C:\Users\DELL\Downloads\`):
@@ -41,7 +41,7 @@ Evaluated on strictly chronological Parquet splits (`17` train days `2025-09-01.
 | Paired FITS | Flare-active (`14,908`) | **`26.15`** | `43.17` | `26.57` (`0.9831`) | `39.26` (`0.9558`) | `28.30` (`0.9782`) | `116.72` (`0.4059`) |
 | Paired FITS | Onset (`110`) | `39.18` | `32.98` | `32.29` (`0.2745`) | `32.90` (`0.2615`) | **`26.61`** (`0.4473`) | `28.90` (`0.4126`) |
 
-**Promotion criteria not met, baseline Ridge retained (`gate_a.passed = false`, FAILED):** Neither `ridge_eng_logdelta` nor any v2 variant beat BOTH Persistence and Current Ridge on flare-active windows in BOTH test sets (`ridge_log1p` missed Persistence on Paired FITS flare-active by `+0.42 counts/s`, `26.57` vs `26.15`, and raised Parquet overall RMSE `39.92` vs `36.69`). All `models/forecast_v2/` regression models remain isolated from the demo API.
+**Promotion criteria not met, baseline Ridge retained (`gate_a.passed = false`, FAILED):** Neither `ridge_eng_logdelta` nor any v2 variant beat BOTH Persistence and Current Ridge on flare-active windows in BOTH test sets (`ridge_log1p` missed Persistence on Paired FITS flare-active by `+0.42 counts/s`, `26.57` vs `26.15`, and raised Parquet overall RMSE `39.92` vs `36.69`). All `models/forecast_v2/` regression models remain isolated from the deployed API.
 
 ---
 
@@ -64,7 +64,7 @@ Evaluated on strictly chronological Parquet splits (`17` train days `2025-09-01.
 | Parquet Test — All windows (Secondary) | HGB Classifier | `0.8924` `[0.8223, 0.9527]` | `0.5627` | `0.9243` / `0.0320` / `0.5802` | **`0.00872`** / **`0.6379`** |
 | Paired FITS (`2`d) | LogReg / HGB | Undefined (`0` pos. ep.) | `0.0000` | POFD `0.0277` / `0.0207` | BSS `-67.88` / `-10.00` |
 
-**Gate B Result — PASSED (`passed = true`, surfaced read-only in Research UI):** Matched day-block CI lower bounds of `TSS_model - TSS_persistence` on Parquet Test are `+0.1638` (LogReg) and `+0.0687` (HGB) `> 0`. Honest caveats: small sample (`20` test episodes), high `FAR ~58-60%` overall and `~85-86%` pre-onset quiet at TSS-optimal thresholds, rule misses slow `2026-07-30` M1.9 rise, and both rule and causal features share the trailing `900s` quiet baseline (see `docs/VIVA_QA.md`).
+**Gate B Result — PASSED (`passed = true`, surfaced read-only in Research UI):** Matched day-block CI lower bounds of `TSS_model - TSS_persistence` on Parquet Test are `+0.1638` (LogReg) and `+0.0687` (HGB) `> 0`. Honest caveats: small sample (`20` test episodes), high `FAR ~58-60%` overall and `~85-86%` pre-onset quiet (`15.0%` of HGB / `14.3%` of LogReg alerts are true positives) at TSS-optimal thresholds, rule misses slow `2026-07-30` M1.9 rise, and both rule and causal features share the trailing `900s` quiet baseline (`results/experiments/onset_circularity_audit.json`: `1,123/2,203` = `51.0%` of pre-onset quiet positives already exceed threshold at `t`, and `1,840/2,203` = `83.5%` cross threshold within `30s` of `t`; see `docs/VIVA_QA.md`).
 
 ---
 
@@ -72,7 +72,7 @@ Evaluated on strictly chronological Parquet splits (`17` train days `2025-09-01.
 
 Thresholds in `ml/nowcasting.py` (`phase-a-1.0`, `SOLEXS ratio=3.0 / excess=12.0`, `HEL1OS ratio=4.0 / excess=15.0`) are completely **unchanged**. Evaluated on observed 1-minute bins overlapping official NOAA C/M/X `[start, end] +/- 300s`:
 
-| Benchmark & Independence | Track | TP / FP / FN / TN (min) | Min POD | Min FAR (ratio) | Min Precision | Min TSS `[95% CI]` | Min HSS `[95% CI]` | Event Hits |
+| Benchmark & Independence | Track | TP / FP / FN / TN (min) | Min POD | Min FAR (ratio) | Minute-level Precision (flagged min in NOAA windows) | Min TSS `[95% CI]` | Min HSS `[95% CI]` | Event Hits |
 |---|---|---|---:|---:|---:|---|---|---|
 | **3b 25d Parquet (INDEPENDENT)** | SoLEXS | `954 / 15 / 2997 / 30598` | `0.2415` `[0.2076, 0.2810]` | `0.0155` `[0.0049, 0.0300]` | **`98.45%`** | `0.2410` `[0.2073, 0.2808]` | `0.3589` `[0.3145, 0.4106]` | **`83/139` (`59.71%`)** |
 | **3a Paired FITS (NOT INDEPENDENT — in-sample dev days)** | SoLEXS | `34 / 0 / 190 / 1216` | `0.1518` | `0.0000` | `100.00%` | `0.1518` | `0.2321` | `4/5` (`4/4 C, 0/1 M`) |
@@ -80,7 +80,7 @@ Thresholds in `ml/nowcasting.py` (`phase-a-1.0`, `SOLEXS ratio=3.0 / excess=12.0
 | **3a Paired FITS (NOT INDEPENDENT — in-sample dev days)** | Either | `67 / 205 / 157 / 1011` | `0.2991` | `0.7537` | `24.63%` | `0.1305` | `0.1200` | `5/5` |
 
 **Independent 25d Parquet Event Breakdown (2025, `139` NOAA events, median peak lag `+6.0s`, causal trigger lag `451.0s`):**
-- **Overall:** `83/139` (`59.71%`, 95% Wilson CI `[51.4%, 67.5%]`).
+- **Overall:** `83/139` (`59.71%`, 95% Wilson CI `[51.4%, 67.5%]`); `1` of `82` detected events had no NOAA match.
 - **M-class:** `13/13` (`100.0%`, 95% Wilson CI `[77.2%, 100.0%]`).
 - **C-class:** `70/126` (`55.6%`, 95% Wilson CI `[46.8%, 63.9%]`).
 - **X-class:** `0` X-class events observed in the data.

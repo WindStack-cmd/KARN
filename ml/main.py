@@ -816,6 +816,7 @@ EXPERIMENT_FILES = {
     "current_reference": "current_reference.json",
     "forecast_v2": "forecast_v2.json",
     "onset_forecast": "onset_forecast.json",
+    "onset_circularity_audit": "onset_circularity_audit.json",
     "nowcast_event_eval": "nowcast_event_eval.json",
     "solexs_goes_calibration": "solexs_goes_calibration.json",
 }
@@ -846,6 +847,6 @@ def experiments_summary() -> dict[str, Any]:
     return {
         "experimental": True,
         "read_only": True,
-        "warning": "Experimental, small-sample research outputs only — not production calibrated and not wired into default demo endpoints.",
+        "warning": "Experimental, small-sample research outputs only — not production calibrated and not wired into default deployed endpoints.",
         "artifacts": artifacts,
     }

@@ -10,6 +10,7 @@ EXPECTED_KEYS = {
     "current_reference",
     "forecast_v2",
     "onset_forecast",
+    "onset_circularity_audit",
     "nowcast_event_eval",
     "solexs_goes_calibration",
 }
